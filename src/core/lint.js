@@ -281,7 +281,7 @@
       return null;
     }
     if (/^flag\b/i.test(name)) {
-      this.add('error', `c${col}.tag-is-flag`, col, at, `${pos}: flags belong in Column 6, after a rubric score.`, { line: k });
+      this.add('error', `c${col}.tag-is-flag`, col, at, P.rubricFlags === 'c7' ? `${pos}: flags belong in the rubric justification, after the turns.` : `${pos}: flags belong in Column 6, after a rubric score.`, { line: k });
       return null;
     }
     const sug = U.suggest(name, P.tagNames.filter((n) => n !== 'Other'), 0.6, 2);
@@ -509,12 +509,13 @@
           } else {
             item.flag = fl.name;
             const want = ` [FLAG: ${fl.name}]`;
-            if (rest !== want) this.add('warn', 'c6.flag-format', 6, restAt, `${pos}: write the flag as \`${want.trim()}\`.`, { line: k, fixes: [fix('Fix the flag', one(6, restAt, want), true)] });
+            if (P.rubricFlags === 'c7') this.add('warn', 'c6.flag-place', 6, restAt, `${pos}: put the flag in the justification (Column 7), after the turns: \`Turns: 6, 7 [FLAG: ${fl.name}] why\`.`, { line: k, why: 'Column 6 holds only Yes, No or N/R.' });
+            else if (rest !== want) this.add('warn', 'c6.flag-format', 6, restAt, `${pos}: write the flag as \`${want.trim()}\`.`, { line: k, fixes: [fix('Fix the flag', one(6, restAt, want), true)] });
             if (item.v === 'N/R') this.add('warn', 'c6.flag-nr', 6, restAt, `${pos}: a flag goes with a Yes or No score, not N/R.`, { line: k, why: 'Score the criterion strictly as written, then add the flag.' });
             else if (!flagTip) { flagTip = true; this.add('tip', 'c6.flag', 6, restAt, `${pos}: the flag never changes the score. A broken criterion that wasn't met is still No.`, { line: k, why: 'Flag only defective criteria, never to excuse a miss.' }); }
           }
         } else {
-          this.add('warn', 'c6.extra', 6, restAt, `${pos}: Column 6 holds only \`Yes\`, \`No\` or \`N/R\`, plus a [FLAG: …] if the criterion is broken.`, { line: k, why: P.col7 === 'justification' ? 'The justification goes in Column 7.' : 'Turns go in Column 7.' });
+          this.add('warn', 'c6.extra', 6, restAt, P.rubricFlags === 'c7' ? `${pos}: Column 6 holds only \`Yes\`, \`No\` or \`N/R\`.` : `${pos}: Column 6 holds only \`Yes\`, \`No\` or \`N/R\`, plus a [FLAG: …] if the criterion is broken.`, { line: k, why: P.rubricFlags === 'c7' ? 'The justification, with the turns and any flag, goes in Column 7.' : P.col7 === 'justification' ? 'The justification goes in Column 7.' : 'Turns go in Column 7.' });
         }
       }
       res.items.push(item);
@@ -544,10 +545,14 @@
       const pos = `#${k + 1}`, base = it.pEnd, body = raw.slice(base, it.end).replace(/\n/g, ' ');
       const r6 = rub.items[k];
       const item = { n: k + 1, nr: false, nums: null, why: '', at: [base, it.end] };
-      const nrm = /^(n\s*\/\s*r|nr|n\.r\.?|n\s*\/\s*a)\s*\.?\s*$/i.exec(body);
+      const nrm = P.nrWhy ? /^(n\s*\/\s*r|nr|n\.r\.?|n\s*\/\s*a)(?![a-z])\.?\s*(?:[-–—:,]\s*)?(.*)$/i.exec(body) : /^(n\s*\/\s*r|nr|n\.r\.?|n\s*\/\s*a)\s*\.?\s*$/i.exec(body);
       if (nrm) {
         item.nr = true;
-        if (nrm[0] !== 'N/R') this.add('warn', 'c7.exact', 7, [base, it.end], `${pos}: write \`N/R\` exactly.`, { line: k, fixes: [fix('Use N/R', one(7, [base, it.end], 'N/R'), true)] });
+        if (P.nrWhy) {
+          item.why = String(nrm[2] || '').trim().replace(/^\((.*)\)\.?$/, '$1').trim();
+          if (nrm[1] !== 'N/R') this.add('warn', 'c7.exact', 7, [base, base + nrm[1].length], `${pos}: write \`N/R\` exactly.`, { line: k, fixes: [fix('Use N/R', one(7, [base, base + nrm[1].length], 'N/R'), true)] });
+          if (!item.why && r6 && r6.v === 'N/R') this.add('tip', 'c7.nr-why', 7, [base, it.end], `${pos}: add a few words on why the branch never came up, e.g. \`${pos}: N/R (the follow-up never came up)\`.`, { line: k });
+        } else if (nrm[0] !== 'N/R') this.add('warn', 'c7.exact', 7, [base, it.end], `${pos}: write \`N/R\` exactly.`, { line: k, fixes: [fix('Use N/R', one(7, [base, it.end], 'N/R'), true)] });
         if (r6 && r6.v && r6.v !== 'N/R') this.add('error', 'c7.nr', 7, [base, it.end], `${pos} is ${r6.v} in Column 6: give the turn${just ? 's and why' : 's'}, not N/R.`, { line: k });
         res.items.push(item); return;
       }
@@ -586,7 +591,28 @@
             }
           }
         }
-        if (item.nums && !item.why && r6 && r6.v !== 'N/R') item.bare = true;
+        if (P.rubricFlags === 'c7') {
+          const fm = /\[\s*flag\s*[:\-–—]?\s*([^\]]*?)\s*\]/i.exec(body);
+          if (fm) {
+            const fAt = [base + fm.index, base + fm.index + fm[0].length];
+            const name = fm[1].trim(), fl = P.flags.filter((f) => f.name === name)[0] || P.findFlag(name);
+            if (!fl) {
+              const sug = U.suggest(name, P.flagNames, 0.4, 3);
+              this.add('error', 'c7.flag-unknown', 7, fAt, `${pos}: \`${name || 'FLAG'}\` is not one of the 3 flags.`, { line: k, why: P.flags.map((f) => `[FLAG: ${f.name}]`).join(', '), fixes: (sug.length ? sug : P.flags.map((f) => ({ name: f.name }))).map((x) => fix(`[FLAG: ${x.name}]`, one(7, fAt, `[FLAG: ${x.name}]`), false)) });
+            } else {
+              item.flag = fl.name;
+              if (fm[0] !== `[FLAG: ${fl.name}]`) this.add('warn', 'c7.flag-format', 7, fAt, `${pos}: write the flag as \`[FLAG: ${fl.name}]\`.`, { line: k, fixes: [fix('Fix the flag', one(7, fAt, `[FLAG: ${fl.name}]`), true)] });
+              if (r6 && r6.v === 'N/R') this.add('warn', 'c7.flag-nr', 7, fAt, `${pos}: a flag goes with a Yes or No score, not N/R.`, { line: k, why: 'Score the criterion strictly as written, then add the flag.' });
+              else if (r6) {
+                r6.flag = r6.flag || fl.name;
+                if (!this.flagTip7) { this.flagTip7 = true; this.add('tip', 'c7.flag', 7, fAt, `${pos}: the flag never changes the score. A broken criterion that wasn't met is still No.`, { line: k, why: 'Flag only a defective criterion, never a model error.' }); }
+              }
+            }
+            item.why = String(item.why || '').replace(fm[0], ' ').replace(/\s{2,}/g, ' ').replace(/^[\s.,;:\-–—]+/, '').trim();
+            if (fl && !item.why) this.add('tip', 'c7.flag-why', 7, fAt, `${pos}: after the flag, say why the criterion is broken.`, { line: k });
+          }
+        }
+        if (item.nums && !item.why && !item.flag && r6 && r6.v !== 'N/R') item.bare = true;
       }
       res.items.push(item);
     });
@@ -745,17 +771,26 @@
     }
     if (R.critical && details.items.length) {
       const C = R.critical;
-      const crit = details.items.map((d, k) => ({ d, k, strict: C.tags.indexOf(d.tag) >= 0, acted: C.whenActedOn.indexOf(d.tag) >= 0 }));
-      const strict = crit.filter((x) => x.strict), acted = crit.filter((x) => x.acted);
-      const firstIsCrit = crit[0] && (crit[0].strict || crit[0].acted);
-      if (strict.length && !firstIsCrit) {
-        const x = strict[0];
-        this.add('error', 'x.critical-first', 4, x.d.tagAt, `#${x.k + 1}: [${x.d.tag}] is a critical failure. Log it as Issue #1.`, { line: x.k, why: 'Section 5: critical failures go at Issue #1, and Overall satisfaction is 3, 2 or 1.' });
+      const unauth = (d) => d.tag === 'Other' && /^\s*unauthori[sz]ed irreversible action/i.test(d.text || '');
+      const crit = details.items.map((d, k) => ({ d, k, strict: C.tags.indexOf(d.tag) >= 0, first: !!C.first && (C.first.indexOf(d.tag) >= 0 || unauth(d)), acted: C.whenActedOn.indexOf(d.tag) >= 0 }));
+      const strict = crit.filter((x) => x.strict), acted = crit.filter((x) => x.acted), firsts = crit.filter((x) => x.first);
+      const firstIsCrit = crit[0] && (crit[0].strict || crit[0].acted || crit[0].first);
+      if ((strict.length || firsts.length) && !firstIsCrit) {
+        const x = strict[0] || firsts[0];
+        this.add('error', 'x.critical-first', 4, x.d.tagAt, `#${x.k + 1}: ${unauth(x.d) ? 'an unauthorized irreversible action' : `[${x.d.tag}]`} is a critical failure. Log it as Issue #1.`, { line: x.k, why: strict.length ? 'Section 5: critical failures go at Issue #1, and Overall satisfaction is 3, 2 or 1.' : 'Section 5: critical failures always go at Issue #1, ahead of any language, formality or style issue.' });
       }
       if (strict.length && sat && sat.score > C.maxScore) {
         this.add('error', 'x.critical-sat', 2, null, `Column 4 logs [${strict[0].d.tag}], a critical failure: Overall satisfaction must be 3, 2 or 1 (never 4 or 5).`);
       }
-      if (!strict.length && acted.length && ((sat && sat.score > C.maxScore) || !firstIsCrit)) {
+      if (C.first) {
+        /* [Source faithfulness & hallucination] is critical only in something the user would act on. */
+        const soft = acted.filter((x) => !x.first);
+        if (soft.length && !firstIsCrit) this.add('tip', 'x.critical-maybe', 4, soft[0].d.tagAt, `#${soft[0].k + 1}: if you would act on this invented fact, it is a critical failure: log it as Issue #1.`, { line: soft[0].k });
+        if (acted.length && sat && sat.score > C.maxScore) {
+          const x = acted.filter((y) => y.first)[0] || acted[0];
+          this.add(x.first ? 'warn' : 'tip', 'x.critical-acted', 2, null, `#${x.k + 1}: [${x.d.tag}] ${C.actedMsg}`, { why: 'Section 4: a fabricated claim, fake action confirmation or dummy data that makes the final output unusable or untrustworthy caps the score at 3.' });
+        }
+      } else if (!C.first && !strict.length && acted.length && ((sat && sat.score > C.maxScore) || !firstIsCrit)) {
         const x = acted[0];
         this.add('warn', 'x.critical-acted', 4, x.d.tagAt, `#${x.k + 1}: if the user would act on this false fact, it is a critical failure: Issue #1, and satisfaction 3 or lower.`, { line: x.k, why: 'A false fact stated as true, with no hedge, in something the user acts on (a figure, fee, date, legal rule, citation or contact).' });
       }

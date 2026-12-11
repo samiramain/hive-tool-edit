@@ -35,15 +35,17 @@
 
   /* Columns 6 and 7. rows: [{ v: 'Yes'|'No'|'N/R', flag, turns, why }]. */
   C.rubric = function (P, rows) {
-    const c6 = [], c7 = [];
+    const c6 = [], c7 = [], inC7 = P.rubricFlags === 'c7';
     (rows || []).forEach((r, i) => {
       const n = `#${i + 1}: `;
-      c6.push(n + (r.v || '') + (r.flag && r.v !== 'N/R' ? ` [FLAG: ${r.flag}]` : ''));
-      if (r.v === 'N/R') { c7.push(n + 'N/R'); return; }
+      c6.push(n + (r.v || '') + (!inC7 && r.flag && r.v !== 'N/R' ? ` [FLAG: ${r.flag}]` : ''));
+      const why = oneLine(r.why).replace(/^[.\s]+/, '');
+      if (r.v === 'N/R') { c7.push(n + 'N/R' + (P.nrWhy && why ? ` (${why.replace(/^\(|\)$/g, '')})` : '')); return; }
       const t = C.turns(r.turns);
       if (P.col7 === 'justification') {
-        const why = oneLine(r.why).replace(/^[.\s]+/, '');
-        c7.push(n + (t ? `Turns: ${t}` : '') + (why ? (t ? '. ' : '') + why.charAt(0).toUpperCase() + why.slice(1) : ''));
+        const flag = inC7 && r.flag ? ` [FLAG: ${r.flag}]` : '';
+        const w = why ? why.charAt(0).toUpperCase() + why.slice(1) : '';
+        c7.push(n + (t ? `Turns: ${t}` : '') + flag + (w ? (flag ? ' ' : t ? '. ' : '') + w : ''));
       } else c7.push(n + t);
     });
     return { 6: c6.join('\n'), 7: c7.join('\n') };
@@ -75,7 +77,7 @@
     }
     const rubric = m.rubric.items.map((x, i) => {
       const j = m.rturns.items[i] || {};
-      return { v: x.v || '', flag: x.flag || '', turns: j.nums ? j.nums.join(', ') : '', why: j.why || '' };
+      return { v: x.v || '', flag: x.flag || j.flag || '', turns: j.nums ? j.nums.join(', ') : '', why: j.why || '' };
     });
     const side = (x) => ({ na: !!x.na, items: (x.items || []).map((it) => ({ cat: it.cat || '', text: it.text || '' })) });
     return { sat: m.sat ? m.sat.score : null, slots, rubric, fit: m.fit ? m.fit.n : null, good: side(m.good), bad: side(m.bad), summary: m.summary };

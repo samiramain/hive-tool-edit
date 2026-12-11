@@ -19,7 +19,7 @@ const OUT = require('os').tmpdir() + '/';
         // load an example into the first entity so screens have content
         await p.evaluate(() => { location.hash = '#/check'; }); await p.waitForTimeout(150);
         await p.click('#ck-load'); await p.click('.menu-pop button >> nth=2'); await p.waitForTimeout(150);
-        for (const t of ['overview', 'check', 'issues', 'rubric', 'fit', 'ranking', 'tags', 'files']) {
+        for (const t of ['overview', 'steps', 'check', 'issues', 'rubric', 'fit', 'ranking', 'tags', 'files']) {
           await p.evaluate((t) => { location.hash = '#/' + t; }, t); await p.waitForTimeout(160);
           const o = await p.evaluate(() => {
             const de = document.documentElement;

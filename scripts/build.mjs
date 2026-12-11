@@ -25,6 +25,7 @@ const FILES = [
   'src/ui/app.js',
   'src/ui/tour.js',
   'src/ui/tool-overview.js',
+  'src/ui/tool-steps.js',
   'src/ui/tool-check.js',
   'src/ui/tool-issues.js',
   'src/ui/tool-rubric.js',
@@ -48,3 +49,11 @@ const out = path.join(ROOT, 'dist', 'hive-tool.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 console.log(`wrote dist/hive-tool.html (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB)`);
+
+/* The Claude artifact version: artifacts can't play videos from other sites, so the walkthrough
+   becomes a link. Not kept in the repository (see .gitignore). */
+const video = /<video controls preload="metadata"[\s\S]*?<\/video>/;
+if (!video.test(html)) throw new Error('the walkthrough video markup was not found');
+const claude = html.replace(video, '<a class="btn pri" href="https://jp-999.github.io/hive-tool/assets/hive-tool-walkthrough.mp4" target="_blank" rel="noopener noreferrer">${UI.icon(\'play\', 16)} Watch the walkthrough video</a>');
+fs.writeFileSync(path.join(ROOT, 'dist', 'hive-tool-claude.html'), claude);
+console.log('wrote dist/hive-tool-claude.html');

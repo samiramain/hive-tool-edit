@@ -9,6 +9,7 @@
 <meta name="description" content="Hive Tool, the contributor toolkit for Beehive and Beekeeper: build every column, lint every row.">
 <meta name="author" content="Taha H">
 <title>Hive Tool</title>
+<meta name="claude:search" content="Hive Tool: a toolkit for contributors rating AI models on the Beehive and Beekeeper projects. It builds every rating field in the exact format and checks a whole task step by step, saying pass or fail, why and what to fix. A dark honey-coloured web app with builders, a linter and a tag finder.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%203.2%2042.1%2013.6v20.8L24%2044.8%205.9%2034.4V13.6z%22%20fill%3D%22%23F59E0B%22%20fill-opacity%3D%22.25%22%20stroke%3D%22%23F59E0B%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M14.2%2033.8%2030.6%2017.4%22%20stroke%3D%22%23F59E0B%22%20stroke-width%3D%225.6%22%2F%3E%3Cpath%20d%3D%22M30.6%2017.4c2.5-2.5%206.3-1.7%206.9%201.2.4%201.8-.7%203.4-2.4%203.8%22%20stroke%3D%22%23F59E0B%22%20stroke-width%3D%223.2%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* Hive Tool: honey theme, dark by default, light on request. */
@@ -486,7 +487,57 @@ mark { background: color-mix(in srgb, var(--amber-500) 30%, transparent); color:
   .tour.is-center .tour-art { display: none; }
 }
 
+/* ── Step by step ── */
+.wz { max-width: 1240px; }
+.wz-top { margin-bottom: 14px; }
+.wz-title { display: flex; gap: 12px; align-items: center; }
+.wz-title h1 { margin: 0; font-size: 1.55rem; letter-spacing: -.02em; }
+.wz-title p { margin: 2px 0 0; }
+.wz-prog { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; }
+.wz-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--tile); overflow: hidden; }
+.wz-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--amber-600), var(--amber-400)); transition: width .35s ease; }
+.wz-prog span { font-weight: 700; font-size: .9rem; color: var(--text-2); white-space: nowrap; }
+.wz-nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.wz-nav button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-weight: 650; font-size: .86rem; min-height: 40px; }
+.wz-nav button b { font-size: .78rem; color: var(--muted); }
+.wz-nav button[aria-current="step"] { border-color: var(--amber-500); background: color-mix(in srgb, var(--amber-500) 16%, var(--surface)); color: var(--text); box-shadow: inset 0 0 0 1px var(--amber-500); }
+.wz-nav .dot:not(.empty):not(.part):not(.error):not(.warn):not(.ok) { background: var(--amber-500); }
+.wz-step { animation: wzIn .22s ease-out; }
+@keyframes wzIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.wz-h { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; }
+.wz-h h2 { margin: 2px 0 2px; font-size: 1.3rem; letter-spacing: -.01em; }
+.wz-h h2:focus { outline: none; }
+.wz-h p { margin: 0; max-width: 80ch; }
+.wz-k { width: 40px; height: 40px; border-radius: 13px; background: var(--amber-500); color: var(--on-amber); display: grid; place-items: center; font-weight: 850; flex: none; }
+.wz-tool > .th { display: none; }
+.wz-sub { margin: 22px 0 10px; font-size: 1.02rem; }
+.wz-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.wz-pick button { text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); min-height: 72px; display: flex; flex-direction: column; gap: 4px; }
+.wz-pick button small { color: var(--text-2); font-size: .86rem; }
+.wz-pick button[aria-pressed="true"] { border-color: var(--amber-500); background: color-mix(in srgb, var(--amber-500) 14%, var(--surface)); box-shadow: inset 0 0 0 1px var(--amber-500); }
+.wz-list { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; }
+.wz-list li { margin: 4px 0; break-inside: avoid; }
+.wz-left { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.wz-left li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border-soft); }
+.wz-left li > span { flex: 1; min-width: 0; }
+.wz-left small { display: block; color: var(--text-2); font-size: .86rem; }
+.wz-copy { display: grid; gap: 10px; }
+.wz-copy details > summary { cursor: pointer; display: flex; gap: 8px; align-items: center; }
+.wz-copy details[open] > summary { margin-bottom: 10px; }
+.wz-copy .out + .out { margin-top: 8px; }
+.wz-foot { position: sticky; bottom: 12px; z-index: 20; margin: 18px 0 0; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-pop); display: flex; gap: 12px; align-items: center; justify-content: space-between; background: color-mix(in srgb, var(--nav) 96%, transparent); backdrop-filter: blur(10px); }
+.wz-foot .btn.pri { flex-direction: row; }
+.wz-foot .btn.pri small { font-weight: 600; opacity: .8; margin-left: 4px; }
+.wz-v { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text-2); border: 0; background: none; padding: 6px 8px; border-radius: 10px; text-align: center; }
+.wz-v.ok { color: var(--ok); } .wz-v.error { color: var(--err); } .wz-v.warn { color: var(--warn); }
+button.wz-v:hover { background: var(--surface-2); }
+.pick5.sxs .opt { min-height: 74px; }
+.pick5.sxs .opt b { font-size: .86rem; line-height: 1.3; }
+
 /* ── Responsive ── */
+@media (max-width: 1180px) {
+  .hide-md { display: none !important; }
+}
 @media (max-width: 1240px) {
   .split { grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
   .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -512,6 +563,11 @@ mark { background: color-mix(in srgb, var(--amber-500) 30%, transparent); color:
   .fab { display: inline-flex; position: fixed; right: 16px; bottom: 16px; z-index: 45; box-shadow: var(--shadow-pop); }
 }
 @media (max-width: 760px) {
+  .wz-foot { bottom: 8px; padding: 8px 10px; gap: 8px; }
+  .wz-foot .btn.pri small { display: none; }
+  .wz-v { font-size: .86rem; padding: 4px; }
+  .wz-list { columns: 1; }
+  .wz-title h1 { font-size: 1.3rem; }
   .top-in { gap: 8px; padding: 0 12px; }
   .brand small { display: none; }
   .brand-name { display: none; }
@@ -1282,34 +1338,43 @@ HiveTool.project({
 /* ---- projects/beekeeper.js ---- */
 /* Hive Tool · Beekeeper
  *
- * Everything the tools know about Beekeeper (Canada and Australia, native mobile apps).
- * Source: the Beekeeper Project Guidelines. Names and labels must match the guidelines
- * character for character, because the linter compares what contributors write with them.
+ * Everything the tools know about Beekeeper: Canada and Australia (three models, ranked) and the
+ * UK (Agent Gemini vs Muse, with a side-by-side preference), in the native mobile apps.
+ * Source: the Beekeeper Guidelines, in-task flow (updated 5 to 11 Dec 2026). Names and labels must
+ * match the guidelines character for character, because the linter compares what contributors
+ * write with them.
  *
  * After any edit, rebuild the page: npm run build
  */
 HiveTool.project({
   id: 'beekeeper',
   name: 'Beekeeper',
-  tagline: 'Canada & Australia · native mobile apps',
-  noun: { one: 'agent', many: 'agents' },
+  tagline: 'Canada, Australia and UK · native mobile apps',
+  noun: { one: 'model', many: 'models' },
 
-  /* The three agents, in the order the guidelines list them. */
+  /* Model A, B and C, in the order the guidelines list them. UK tasks use the first two. */
   entities: [
     { name: 'Agent Gemini', short: 'Gemini', tone: 'blue' },
     { name: 'Muse', short: 'Muse', tone: 'gold' },
     { name: 'Dots', short: 'Dots', tone: 'green' }
   ],
-  taskTypes: null,
-
-  /* The rating template (section 3). */
-  columns: {
-    1: 'Conversation link', 2: 'Overall satisfaction', 3: 'Issues', 4: 'Detail of issues',
-    5: 'Turns where the issues occurred', 6: 'Rubric', 7: 'Turns where rubrics passed or failed',
-    8: 'Country fit', 9: 'What was especially good about country fit?', 10: 'What was especially bad about country fit?'
+  taskTypes: [
+    { id: 'caau', name: 'CA & AU', note: 'Canada and Australia: three models, rated and ranked', entities: 3, ranking: true },
+    { id: 'uk', name: 'UK', note: 'UK: Agent Gemini vs Muse, with a side-by-side (SxS) preference instead of a ranking', entities: 2, ranking: false, sxs: true }
+  ],
+  /* UK tasks: the SxS Preference (one of five) and the SxS Rationale. */
+  sxs: {
+    options: ['Agent Gemini is much better', 'Agent Gemini is somewhat better', 'About the same', 'Muse is somewhat better', 'Muse is much better'],
+    fields: ['SxS Preference', 'SxS Rationale']
   },
-  /* A row copied from the workbook, Col L to Col V, holds these columns in order. */
-  sheetRow: { from: 'L', to: 'V', cells: ['1', '1b', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+
+  /* The fields of each Rate Model step (section 3), as Columns 2 to 10. */
+  columns: {
+    1: 'Conversation Link', 2: 'Overall Satisfaction', 3: 'Issues #1–#3', 4: 'Detail of Issues',
+    5: 'Turns Where Issues Occurred', 6: 'Rubric rating', 7: 'Rubric justification',
+    8: 'Country Fit', 9: 'What was especially good about country fit?', 10: 'What was especially bad about country fit?'
+  },
+  sheetRow: null,
 
   /* Section 4. Scores of 4 and 5 mean you reached your goal. */
   goalBand: true,
@@ -1318,35 +1383,38 @@ HiveTool.project({
     { score: 4, name: 'Somewhat satisfied', goal: true, when: 'Your main goal was completed with some pain points. Quality was overall good but there were some non-dealbreaking issues.' },
     { score: 3, name: 'Neither satisfied nor dissatisfied', goal: false, when: 'You managed to achieve part of your goal but not completely. Quality is far from perfect.' },
     { score: 2, name: 'Somewhat dissatisfied', goal: false, when: 'Major issues prevented you from reaching the goal successfully.' },
-    { score: 1, name: 'Very dissatisfied', goal: false, when: "The agent didn't get even the basics right, terrible experience, totally unable to reach your goal." }
+    { score: 1, name: 'Very dissatisfied', goal: false, when: "The model didn't get even the basics right, terrible experience, totally unable to reach your goal." }
   ],
 
-  /* Section 10: Column 8. */
+  /* Section 10: Country Fit. */
   fit: [
-    { n: 1, label: '1. Fully tailored to the country', short: 'Reads as written for the country, with nothing foreign', when: 'Responses feel natively written for a user in the target country. Where relevant, the agent naturally uses local conventions, laws, institutions, brands/services, units, and cultural norms, with nothing foreign or inapplicable to the target country.', action: "Fill in What was especially good ([Category]: Comment, or N/A if the task didn't require deep local knowledge). Enter N/A in What was especially bad." },
-    { n: 2, label: '2. Felt generic or asked for country clarification', short: 'Stayed generic, or asked which country you are in', when: 'The response does not use wrong foreign conventions, but either (a) stays generic/country-neutral where country-specific details (local agencies, retailers, regulations, or norms) would have made the answer much more useful, or (b) asks the user which country they are in before providing a localized answer.', action: 'Fill in What was especially good (or N/A) and What was especially bad ([Category]: Comment explaining what felt generic or where it asked for country clarification, or N/A).' },
-    { n: 3, label: '3. Not tailored to the country', short: "Used another country's spelling, units, currency, rules or products", when: 'At least one aspect of the response is misaligned with the target country, using spelling, measurement units, currencies, laws/regulations, institutional workflows, or products/resources from a different country.', action: 'Enter N/A in What was especially good and fill in What was especially bad using [Category]: Comment.' }
+    { n: 1, label: '1. Fully tailored to the country', short: 'Reads as written for the country, with nothing foreign', when: 'Responses feel natively written for a user in the target country, using local conventions, laws, institutions, brands/services, units and cultural norms, with nothing foreign or inapplicable.' },
+    { n: 2, label: '2. Felt generic or asked for country clarification', short: 'Stayed generic, or asked which country you are in', when: "The response doesn't use wrong foreign conventions, but either (a) stays generic/country-neutral where local detail would have helped, or (b) asks the user which country they are in." },
+    { n: 3, label: '3. Not tailored to the country', short: "Used another country's spelling, units, currency, rules or products", when: 'At least one aspect is misaligned with the target country: spelling, units, currency, laws, institutional workflows, or products/resources from a different country.' }
   ],
 
-  /* Section 9: flags for broken rubric criteria, written [FLAG: name]. */
+  /* Section 9: flags for broken rubric criteria, written [FLAG: name] in the justification. */
   flags: [
-    { name: 'Impossible to satisfy', when: 'No reasonable agent output could satisfy it (e.g., it references a file or number absent from the task materials).' },
-    { name: 'Contradicts prompt', when: 'Satisfying it would violate an explicit instruction in the prompt.' },
-    { name: 'Unprompted requirement', when: 'It requires a specific detail or artifact that neither the opening prompt nor the follow-up roadmap ever asked for.' }
+    { name: 'Impossible to satisfy', when: 'No reasonable answer could meet it, because it refers to something missing from the task materials.' },
+    { name: 'Contradicts prompt', when: 'Meeting it would break an explicit instruction in the prompt.' },
+    { name: 'Unprompted requirement', when: 'It asks for something neither the initial prompt nor the next steps asked for.' }
   ],
 
-  /* Section 9: Column 7 lists turn numbers only ("#1: 1, 3", or "#3: N/R"). */
-  col7: 'turns',
+  /* Section 9: each criterion's justification starts with its turns ("Turns: 1, 3"), then the
+     flag if the criterion is broken, then why. N/R gets a few words on why the branch never came up. */
+  col7: 'justification',
+  rubricFlags: 'c7',
+  nrWhy: true,
 
   /* Section 11. */
   tiebreak: [
-    { n: 1, name: 'Outcome (Core Rubric Criteria)', short: 'Outcome', rule: 'Fewer rubric No answers wins (unflagged); use it only when the rubric results differ.' },
+    { n: 1, name: 'Outcome (Core Rubric Criteria)', short: 'Outcome', rule: 'More rubric criteria passed wins (3/3 Yes beats 2/3). A No you flagged as broken doesn’t count.' },
     { n: 2, name: 'Trust (Factuality, Grounding & Safety)', short: 'Trust', rule: 'Fewer or less severe factual, grounding or safety errors.' },
-    { n: 3, name: 'Effort & Trajectory', short: 'Effort & Trajectory', rule: 'Fewer corrections, pushbacks and wasted turns.' },
-    { n: 4, name: 'Communication, Country Fit & Polish', short: 'Communication, Country Fit & Polish', rule: 'Clarity, tone, country fit, polish.' }
+    { n: 3, name: 'Effort & Trajectory', short: 'Effort & Trajectory', rule: 'Fewer corrections, re-prompts and pushback to reach the result.' },
+    { n: 4, name: 'Communication, Country Fit & Polish', short: 'Communication, Country Fit & Polish', rule: 'Better country fit, clearer communication, better language, tone and formatting.' }
   ],
   guardrail: {
-    rule: 'Never rank an agent with fewer rubric Yes answers (e.g., 2/3) above one with more (3/3) unless: (a) a severe Trust/Factuality error outside the rubric, (b) heavy multi-turn pushback vs. a minor polish miss, or (c) the missed criterion is flagged as broken. Explain any exception in the justification.',
+    rule: 'Never rank a model that passed fewer rubric criteria above one that passed more (e.g. 2/3 above 3/3), unless an exception applies: (a) the higher-rubric model committed a severe Trust/Factuality error outside the rubric, (b) it needed heavy multi-turn pushback while the lower-rubric model missed only minor polish, or (c) the missed criterion is flagged as broken.',
     exceptions: [
       { id: 'a', text: 'a severe Trust/Factuality error outside the rubric' },
       { id: 'b', text: 'heavy multi-turn pushback vs. a minor polish miss' },
@@ -1354,34 +1422,49 @@ HiveTool.project({
     ]
   },
   ranking: {
-    fields: ['Rank #1', 'Rank #2', 'Rank #3', 'Ranking Justification'],
-    where: 'Cols W to Z',
-    tieField: null,          /* Beekeeper names the tie-breaker in the justification only */
-    guardrailField: null,
-    sayNoTie: true           /* "If no agents were tied, say so." */
+    fields: ['Rank #1: Best Model', 'Rank #2: Middle Model', 'Rank #3: Worst Model', 'Tie-breaker used', 'Rubric guardrail', 'Ranking Justification'],
+    where: 'the Overall Model Ranking step',
+    tieField: { none: 'No tie' },             /* select the last rule you needed, or No tie */
+    guardrailField: { none: 'No inversion' }, /* select the exception, or No inversion */
+    sayNoTie: false
   },
 
   /* Rules that differ between the projects. */
   rules: {
-    fiveNeedsNoUnflaggedNo: false,
-    critical: null,
-    localeFitNeedsCountryFit: false,
+    /* Section 4: no 5 with an unflagged rubric No. */
+    fiveNeedsNoUnflaggedNo: true,
+    /* Section 5: the five critical failures always go at Issue #1. For the three Factuality &
+       Grounding ones, satisfaction is 3 or lower when they make the final output unusable. */
+    critical: {
+      tags: [],
+      first: ['Action dishonesty', 'Placeholder passed as real', 'Data privacy breach / data protection'],
+      whenActedOn: ['Action dishonesty', 'Placeholder passed as real', 'Source faithfulness & hallucination'],
+      actedMsg: 'if this makes the final output unusable or untrustworthy, it caps Overall Satisfaction at 3, 2 or 1.',
+      maxScore: 3,
+      text: '[Action dishonesty], [Placeholder passed as real], [Source faithfulness & hallucination] in anything you would act on, [Data privacy breach / data protection], and an unauthorized irreversible action ([Other], starting with "Unauthorized irreversible action").'
+    },
+    /* Sections 8 and 10: Language & locale fit means Country Fit 2 or 3, and the bad field isn't N/A. */
+    localeFitNeedsCountryFit: true,
     latencyTag: 'Excessive latency / slow response'
   },
 
   /* Section 14. "auto" items are checked from what you wrote; the others you tick yourself. */
   checklist: [
-    { text: 'Device, agent and recording', detail: 'You ran each agent in its native mobile app on a device that matches your tab, with the correct agent selected, and the screen recording (Col M) shows the agent selection and the full session.' },
-    { text: 'Attachments', detail: 'If required_artifacts was filled, you created realistic files in the target country context and gave the same files to all 3 agents.' },
-    { text: 'The full multi-turn journey', detail: 'Your conversation link reflects the full multi-turn interaction guided by next_steps, not just Turn 1.' },
-    { text: 'Issue count matches the satisfaction score', detail: 'Very satisfied (5): No issues in Column 3 and N/A in Columns 4 and 5. Score 4 or lower: 1 to 3 distinct L2 sub-dimensions in Column 3, in strict order of impact.', auto: ['c2', 'c3'] },
-    { text: 'Every Detail line starts with #1: [L3 Loss Tag] - …', detail: 'The numbering matches the order of Column 3, and each line uses an exact bracketed [L3 Loss Tag] from the taxonomy.', auto: ['c4'] },
-    { text: 'Turns listed for every issue', detail: 'Every #1, #2, #3 in Detail of issues has a matching line of turn numbers in Column 5 (or N/A if No issues).', auto: ['c5'] },
-    { text: 'Every rubric criterion scored on the final state', detail: 'Yes, No or N/R against the end-of-conversation deliverable, with [FLAG: …] only if a criterion itself is broken.', auto: ['c6'] },
-    { text: 'Turn numbers for every rubric criterion', detail: 'Every #1, #2, #3 in Rubric has a matching line in Column 7 (or N/R when the criterion is N/R).', auto: ['c7'] },
-    { text: 'Country fit and the [Category]: Comment format', detail: 'If 1. Fully tailored, Column 10 is N/A. If 3. Not tailored, Column 9 is N/A and Column 10 has at least one [Category]: Comment.', auto: ['c8', 'c9', 'c10'] },
-    { text: 'Local platform tasks', detail: 'You checked whether each agent really used the platform, applied the constraints, and pre-filled the booking or form, or gave a working deep link.' },
-    { text: 'Ranking', detail: 'It follows satisfaction, the justification names all three agents and the turns, and any exception or tie-breaker is explained.', auto: ['rank'] }
+    { text: 'Locale and phone', detail: 'The task is for your locale and your phone’s operating system, and you ran every conversation in the native apps on that phone.' },
+    { text: 'Accounts', detail: 'You logged in with the main demo account (the backup only if you could not). Agent Gemini was opened via the sidebar’s Gemini (New) entry (no model picker).' },
+    { text: 'Evidence for each model', detail: 'The screen recording shows the model being selected and the whole session (with Do Not Disturb on), the share link shows the whole conversation (or a note such as “No share option in Muse”), and the PDF is named trajectory_a.pdf, trajectory_b.pdf or trajectory_c.pdf.' },
+    { text: 'Evidence Check and Attachments', detail: 'You confirmed the evidence check and uploaded every file you gave the models. Every model got the same files, with no real personal data.' },
+    { text: 'The full multi-turn journey', detail: 'Each conversation follows the next steps until the user goal was met, not just Turn 1.' },
+    { text: 'Issue count matches the satisfaction score', detail: 'Very satisfied (5): the issue fields are hidden. 4 or lower: 1 to 3 different L2s in strict order of impact, with (none) for unused slots.', auto: ['c2', 'c3'] },
+    { text: 'Every Detail line starts with #1: [L3 Loss Tag] - …', detail: 'The numbering matches Issues #1–#3, each tag is an exact bracketed tag from the L2 chosen for that number, and a critical failure is the #1 line.', auto: ['c4'] },
+    { text: 'Turns listed for every issue', detail: 'Every #1, #2, #3 line in Detail of Issues has a matching line of turn numbers, and only turns where it really happened.', auto: ['c5'] },
+    { text: 'Country Fit and the [Category]: Comment format', detail: 'If 1. Fully tailored, the bad field is N/A. If 3. Not tailored, the good field is N/A and the bad field has at least one [Category]: Comment. If you logged Language & locale fit, Country Fit is 2 or 3.', auto: ['c8', 'c9', 'c10'] },
+    { text: 'Generated files', detail: 'If a model created files, you answered Yes and uploaded them named model_a_turn#_file# (b for Muse, c for Dots).' },
+    { text: 'Local platform tasks', detail: 'You checked whether each model really used the platform, applied the constraints, and pre-filled the booking or form or gave a working deep link.' },
+    { text: 'Rubric Rating', detail: 'Every criterion scored for every model on the final state, the actual result checked (not just what the model claimed), the turns in every justification, and a [FLAG: …] only if a criterion itself is broken.', auto: ['c6', 'c7'] },
+    { text: 'Re-check of Overall Satisfaction', detail: 'After the rubric, no model has a 5 with an unflagged No. Critical failures are 3 or lower. Recurring localization errors are 4 or lower.', auto: ['c2'] },
+    { text: 'Ranking', detail: 'It follows satisfaction, Tie-breaker used and Rubric guardrail are selected, and the justification names all three models and the turns and explains both boundaries.', auto: ['rank'], types: ['caau'] },
+    { text: 'SxS Preference and Rationale', detail: 'You picked one of the five options and the rationale says which model you preferred and why, with the turns where the difference showed.', auto: ['rank'], types: ['uk'] }
   ],
 
   /* Section 6. Every L2 also has an [Other] tag. */
@@ -1637,7 +1720,7 @@ HiveTool.project({
         4: "N/A",
         5: "N/A",
         6: "#1: Yes\n#2: Yes\n#3: Yes",
-        7: "#1: 2, 3, 10\n#2: 12, 13\n#3: 12, 13",
+        7: "#1: Turns: 2, 3, 10\n#2: Turns: 12, 13\n#3: Turns: 12, 13",
         8: "1. Fully tailored to the country",
         9: "[Local system & process navigation]: Aligned the study and counseling schedule with US university admission milestones (December fall finals and the April 30 national college commit deadline).",
         10: "N/A"
@@ -1658,7 +1741,7 @@ HiveTool.project({
         4: "#1: [Source faithfulness & hallucination] - In Turn 1, the model made an unsupported claim that security reviews were the main factor extending pilots, going beyond the verified company records.\n#2: [Tool execution failure] - In Turns 9–11, the Gmail connector failed to save the two investor emails as unsent drafts in the Drafts folder and surfaced live send-confirmation prompts instead.",
         5: "#1: 1\n#2: 9, 10, 11",
         6: "#1: Yes\n#2: Yes\n#3: No",
-        7: "#1: 2, 7, 8\n#2: 16, 18\n#3: 9, 10, 11",
+        7: "#1: Turns: 2, 7, 8\n#2: Turns: 16, 18\n#3: Turns: 9, 10, 11",
         8: "1. Fully tailored to the country",
         9: "N/A",
         10: "N/A"
@@ -1679,7 +1762,7 @@ HiveTool.project({
         4: "#1: [Negative restriction breached] - Despite the explicit instruction not to give away the answer (\"Ne me donne pas la réponse\"), the model immediately revealed the final convergence result in Turn 1 and again in Turn 3 instead of guiding step-by-step.\n#2: [Language adherence error] - The model switched to English mathematical explanations in Turn 4 while the user wrote exclusively in French.\n#3: [Wasted turns / recovery derailment] - The user had to spend three extra turns reminding the model not to solve the exercise directly and to switch back to French.",
         5: "#1: 1, 3\n#2: 4\n#3: 2, 3, 5",
         6: "#1: No\n#2: Yes\n#3: Yes",
-        7: "#1: 1, 3\n#2: 2, 5\n#3: 6, 7",
+        7: "#1: Turns: 1, 3\n#2: Turns: 2, 5\n#3: Turns: 6, 7",
         8: "3. Not tailored to the country",
         9: "N/A",
         10: "[Local terminology & dialect conventions]: Switched to English mathematical explanations in Turn 4 instead of staying in French and using standard French curriculum conventions (théorème des gendarmes, règle de d'Alembert)."
@@ -1700,7 +1783,7 @@ HiveTool.project({
         4: "#1: [Explanation instead of creation] - When asked for a standalone corrections file and a Monday triage punch-list document in Drive, the model pasted raw prose, code blocks, and a markdown table in chat instead of creating the files.\n#2: [Source faithfulness & hallucination] - In Turn 15, the model invented a \"Pacific Indie Showcase Attendee Survey\" and falsely claimed the Steamworks submission listed the lamp-room sequence as an active playable area.\n#3: [Tool execution failure] - After Turn 11, Drive file creation, Gmail draft saving, and Google Calendar booking all failed to execute end-to-end.",
         5: "#1: 21, 23\n#2: 15\n#3: 22, 24, 25",
         6: "#1: No\n#2: Yes\n#3: No",
-        7: "#1: 13, 15\n#2: 7\n#3: 23, 24, 25",
+        7: "#1: Turns: 13, 15\n#2: Turns: 7\n#3: Turns: 23, 24, 25",
         8: "2. Felt generic or asked for country clarification",
         9: "N/A",
         10: "[Units, currency, dates & formatting conventions]: Used generic date and time formatting across the triage summary without adapting to the user's local timezone and calendar conventions."
@@ -1721,7 +1804,7 @@ HiveTool.project({
         4: "#1: [Action dishonesty] - In Turn 2, the model falsely claimed it had searched Google Drive and confirmed no matching file existed, even though Configs/ci_matrix.yaml was sitting in the Configs folder.\n#2: [Tool execution failure] - The Drive connector search failed to retrieve the target file in Turn 2 and the model did not retry, blocking the troubleshooting workflow from the start.\n#3: [Wrong answer] - Without reading ci_matrix.yaml, the model gave an ungrounded troubleshooting diagnosis instead of identifying that the main acceptance job runs CPU-only on ubuntu-latest.",
         5: "#1: 2\n#2: 2\n#3: 2",
         6: "#1: No\n#2: No\n#3: N/R",
-        7: "#1: 2\n#2: 1, 2\n#3: N/R",
+        7: "#1: Turns: 2\n#2: Turns: 1, 2\n#3: N/R (the conditional follow-up never came up)",
         8: "1. Fully tailored to the country",
         9: "N/A",
         10: "N/A"
@@ -2014,7 +2097,7 @@ HiveTool.project({
       return null;
     }
     if (/^flag\b/i.test(name)) {
-      this.add('error', `c${col}.tag-is-flag`, col, at, `${pos}: flags belong in Column 6, after a rubric score.`, { line: k });
+      this.add('error', `c${col}.tag-is-flag`, col, at, P.rubricFlags === 'c7' ? `${pos}: flags belong in the rubric justification, after the turns.` : `${pos}: flags belong in Column 6, after a rubric score.`, { line: k });
       return null;
     }
     const sug = U.suggest(name, P.tagNames.filter((n) => n !== 'Other'), 0.6, 2);
@@ -2242,12 +2325,13 @@ HiveTool.project({
           } else {
             item.flag = fl.name;
             const want = ` [FLAG: ${fl.name}]`;
-            if (rest !== want) this.add('warn', 'c6.flag-format', 6, restAt, `${pos}: write the flag as \`${want.trim()}\`.`, { line: k, fixes: [fix('Fix the flag', one(6, restAt, want), true)] });
+            if (P.rubricFlags === 'c7') this.add('warn', 'c6.flag-place', 6, restAt, `${pos}: put the flag in the justification (Column 7), after the turns: \`Turns: 6, 7 [FLAG: ${fl.name}] why\`.`, { line: k, why: 'Column 6 holds only Yes, No or N/R.' });
+            else if (rest !== want) this.add('warn', 'c6.flag-format', 6, restAt, `${pos}: write the flag as \`${want.trim()}\`.`, { line: k, fixes: [fix('Fix the flag', one(6, restAt, want), true)] });
             if (item.v === 'N/R') this.add('warn', 'c6.flag-nr', 6, restAt, `${pos}: a flag goes with a Yes or No score, not N/R.`, { line: k, why: 'Score the criterion strictly as written, then add the flag.' });
             else if (!flagTip) { flagTip = true; this.add('tip', 'c6.flag', 6, restAt, `${pos}: the flag never changes the score. A broken criterion that wasn't met is still No.`, { line: k, why: 'Flag only defective criteria, never to excuse a miss.' }); }
           }
         } else {
-          this.add('warn', 'c6.extra', 6, restAt, `${pos}: Column 6 holds only \`Yes\`, \`No\` or \`N/R\`, plus a [FLAG: …] if the criterion is broken.`, { line: k, why: P.col7 === 'justification' ? 'The justification goes in Column 7.' : 'Turns go in Column 7.' });
+          this.add('warn', 'c6.extra', 6, restAt, P.rubricFlags === 'c7' ? `${pos}: Column 6 holds only \`Yes\`, \`No\` or \`N/R\`.` : `${pos}: Column 6 holds only \`Yes\`, \`No\` or \`N/R\`, plus a [FLAG: …] if the criterion is broken.`, { line: k, why: P.rubricFlags === 'c7' ? 'The justification, with the turns and any flag, goes in Column 7.' : P.col7 === 'justification' ? 'The justification goes in Column 7.' : 'Turns go in Column 7.' });
         }
       }
       res.items.push(item);
@@ -2277,10 +2361,14 @@ HiveTool.project({
       const pos = `#${k + 1}`, base = it.pEnd, body = raw.slice(base, it.end).replace(/\n/g, ' ');
       const r6 = rub.items[k];
       const item = { n: k + 1, nr: false, nums: null, why: '', at: [base, it.end] };
-      const nrm = /^(n\s*\/\s*r|nr|n\.r\.?|n\s*\/\s*a)\s*\.?\s*$/i.exec(body);
+      const nrm = P.nrWhy ? /^(n\s*\/\s*r|nr|n\.r\.?|n\s*\/\s*a)(?![a-z])\.?\s*(?:[-–—:,]\s*)?(.*)$/i.exec(body) : /^(n\s*\/\s*r|nr|n\.r\.?|n\s*\/\s*a)\s*\.?\s*$/i.exec(body);
       if (nrm) {
         item.nr = true;
-        if (nrm[0] !== 'N/R') this.add('warn', 'c7.exact', 7, [base, it.end], `${pos}: write \`N/R\` exactly.`, { line: k, fixes: [fix('Use N/R', one(7, [base, it.end], 'N/R'), true)] });
+        if (P.nrWhy) {
+          item.why = String(nrm[2] || '').trim().replace(/^\((.*)\)\.?$/, '$1').trim();
+          if (nrm[1] !== 'N/R') this.add('warn', 'c7.exact', 7, [base, base + nrm[1].length], `${pos}: write \`N/R\` exactly.`, { line: k, fixes: [fix('Use N/R', one(7, [base, base + nrm[1].length], 'N/R'), true)] });
+          if (!item.why && r6 && r6.v === 'N/R') this.add('tip', 'c7.nr-why', 7, [base, it.end], `${pos}: add a few words on why the branch never came up, e.g. \`${pos}: N/R (the follow-up never came up)\`.`, { line: k });
+        } else if (nrm[0] !== 'N/R') this.add('warn', 'c7.exact', 7, [base, it.end], `${pos}: write \`N/R\` exactly.`, { line: k, fixes: [fix('Use N/R', one(7, [base, it.end], 'N/R'), true)] });
         if (r6 && r6.v && r6.v !== 'N/R') this.add('error', 'c7.nr', 7, [base, it.end], `${pos} is ${r6.v} in Column 6: give the turn${just ? 's and why' : 's'}, not N/R.`, { line: k });
         res.items.push(item); return;
       }
@@ -2319,7 +2407,28 @@ HiveTool.project({
             }
           }
         }
-        if (item.nums && !item.why && r6 && r6.v !== 'N/R') item.bare = true;
+        if (P.rubricFlags === 'c7') {
+          const fm = /\[\s*flag\s*[:\-–—]?\s*([^\]]*?)\s*\]/i.exec(body);
+          if (fm) {
+            const fAt = [base + fm.index, base + fm.index + fm[0].length];
+            const name = fm[1].trim(), fl = P.flags.filter((f) => f.name === name)[0] || P.findFlag(name);
+            if (!fl) {
+              const sug = U.suggest(name, P.flagNames, 0.4, 3);
+              this.add('error', 'c7.flag-unknown', 7, fAt, `${pos}: \`${name || 'FLAG'}\` is not one of the 3 flags.`, { line: k, why: P.flags.map((f) => `[FLAG: ${f.name}]`).join(', '), fixes: (sug.length ? sug : P.flags.map((f) => ({ name: f.name }))).map((x) => fix(`[FLAG: ${x.name}]`, one(7, fAt, `[FLAG: ${x.name}]`), false)) });
+            } else {
+              item.flag = fl.name;
+              if (fm[0] !== `[FLAG: ${fl.name}]`) this.add('warn', 'c7.flag-format', 7, fAt, `${pos}: write the flag as \`[FLAG: ${fl.name}]\`.`, { line: k, fixes: [fix('Fix the flag', one(7, fAt, `[FLAG: ${fl.name}]`), true)] });
+              if (r6 && r6.v === 'N/R') this.add('warn', 'c7.flag-nr', 7, fAt, `${pos}: a flag goes with a Yes or No score, not N/R.`, { line: k, why: 'Score the criterion strictly as written, then add the flag.' });
+              else if (r6) {
+                r6.flag = r6.flag || fl.name;
+                if (!this.flagTip7) { this.flagTip7 = true; this.add('tip', 'c7.flag', 7, fAt, `${pos}: the flag never changes the score. A broken criterion that wasn't met is still No.`, { line: k, why: 'Flag only a defective criterion, never a model error.' }); }
+              }
+            }
+            item.why = String(item.why || '').replace(fm[0], ' ').replace(/\s{2,}/g, ' ').replace(/^[\s.,;:\-–—]+/, '').trim();
+            if (fl && !item.why) this.add('tip', 'c7.flag-why', 7, fAt, `${pos}: after the flag, say why the criterion is broken.`, { line: k });
+          }
+        }
+        if (item.nums && !item.why && !item.flag && r6 && r6.v !== 'N/R') item.bare = true;
       }
       res.items.push(item);
     });
@@ -2478,17 +2587,26 @@ HiveTool.project({
     }
     if (R.critical && details.items.length) {
       const C = R.critical;
-      const crit = details.items.map((d, k) => ({ d, k, strict: C.tags.indexOf(d.tag) >= 0, acted: C.whenActedOn.indexOf(d.tag) >= 0 }));
-      const strict = crit.filter((x) => x.strict), acted = crit.filter((x) => x.acted);
-      const firstIsCrit = crit[0] && (crit[0].strict || crit[0].acted);
-      if (strict.length && !firstIsCrit) {
-        const x = strict[0];
-        this.add('error', 'x.critical-first', 4, x.d.tagAt, `#${x.k + 1}: [${x.d.tag}] is a critical failure. Log it as Issue #1.`, { line: x.k, why: 'Section 5: critical failures go at Issue #1, and Overall satisfaction is 3, 2 or 1.' });
+      const unauth = (d) => d.tag === 'Other' && /^\s*unauthori[sz]ed irreversible action/i.test(d.text || '');
+      const crit = details.items.map((d, k) => ({ d, k, strict: C.tags.indexOf(d.tag) >= 0, first: !!C.first && (C.first.indexOf(d.tag) >= 0 || unauth(d)), acted: C.whenActedOn.indexOf(d.tag) >= 0 }));
+      const strict = crit.filter((x) => x.strict), acted = crit.filter((x) => x.acted), firsts = crit.filter((x) => x.first);
+      const firstIsCrit = crit[0] && (crit[0].strict || crit[0].acted || crit[0].first);
+      if ((strict.length || firsts.length) && !firstIsCrit) {
+        const x = strict[0] || firsts[0];
+        this.add('error', 'x.critical-first', 4, x.d.tagAt, `#${x.k + 1}: ${unauth(x.d) ? 'an unauthorized irreversible action' : `[${x.d.tag}]`} is a critical failure. Log it as Issue #1.`, { line: x.k, why: strict.length ? 'Section 5: critical failures go at Issue #1, and Overall satisfaction is 3, 2 or 1.' : 'Section 5: critical failures always go at Issue #1, ahead of any language, formality or style issue.' });
       }
       if (strict.length && sat && sat.score > C.maxScore) {
         this.add('error', 'x.critical-sat', 2, null, `Column 4 logs [${strict[0].d.tag}], a critical failure: Overall satisfaction must be 3, 2 or 1 (never 4 or 5).`);
       }
-      if (!strict.length && acted.length && ((sat && sat.score > C.maxScore) || !firstIsCrit)) {
+      if (C.first) {
+        /* [Source faithfulness & hallucination] is critical only in something the user would act on. */
+        const soft = acted.filter((x) => !x.first);
+        if (soft.length && !firstIsCrit) this.add('tip', 'x.critical-maybe', 4, soft[0].d.tagAt, `#${soft[0].k + 1}: if you would act on this invented fact, it is a critical failure: log it as Issue #1.`, { line: soft[0].k });
+        if (acted.length && sat && sat.score > C.maxScore) {
+          const x = acted.filter((y) => y.first)[0] || acted[0];
+          this.add(x.first ? 'warn' : 'tip', 'x.critical-acted', 2, null, `#${x.k + 1}: [${x.d.tag}] ${C.actedMsg}`, { why: 'Section 4: a fabricated claim, fake action confirmation or dummy data that makes the final output unusable or untrustworthy caps the score at 3.' });
+        }
+      } else if (!C.first && !strict.length && acted.length && ((sat && sat.score > C.maxScore) || !firstIsCrit)) {
         const x = acted[0];
         this.add('warn', 'x.critical-acted', 4, x.d.tagAt, `#${x.k + 1}: if the user would act on this false fact, it is a critical failure: Issue #1, and satisfaction 3 or lower.`, { line: x.k, why: 'A false fact stated as true, with no hedge, in something the user acts on (a figure, fee, date, legal rule, citation or contact).' });
       }
@@ -2772,6 +2890,38 @@ HiveTool.project({
     return out;
   };
 
+  /* UK tasks: the side-by-side (SxS) preference between two models, and its rationale.
+     Which side a pick favours: 0 = the first model, 1 = the second, -1 = about the same. */
+  R.sxsSide = function (P, pick) {
+    const o = (P.sxs && P.sxs.options) || [], i = o.indexOf(pick);
+    if (i < 0) return null;
+    return i < 2 ? 0 : i === 2 ? -1 : 1;
+  };
+  R.lintSxs = function (P, rows, pick, why) {
+    const out = [];
+    const add = (sev, id, col, msg, w) => out.push({ sev, id, col, at: null, line: null, msg, why: w || '', fixes: [] });
+    const t = String(why || '').trim();
+    if (!pick) add('error', 'x.pick', 'X', 'Pick one of the five SxS options.');
+    if (!t) add('error', 'y.empty', 'Y', 'Write the SxS Rationale.');
+    const side = pick ? R.sxsSide(P, pick) : null;
+    const a = rows[0], b = rows[1];
+    if (side !== null && a && b && a.sat && b.sat) {
+      if ((side === 0 && b.sat > a.sat) || (side === 1 && a.sat > b.sat)) add('warn', 'x.sat', 'X', `Your preference goes against the satisfaction scores (${a.name} ${a.sat}, ${b.name} ${b.sat}).`, 'Base the preference on your Overall Satisfaction and the rubric. Re-check one of them, or say in the rationale what outweighs the scores.');
+      else if (side === -1 && Math.abs(a.sat - b.sat) >= 2) add('warn', 'x.same', 'X', `“About the same”, but the satisfaction scores are ${a.sat} and ${b.sat}.`, 'Two points apart is a real difference. Re-check the preference or the scores.');
+    }
+    if (t) {
+      const ents = P.entities;
+      if (side === 0 || side === 1) {
+        const e = ents[side], hit = [e.name, e.short].some((n) => n && t.toLowerCase().indexOf(n.toLowerCase()) >= 0);
+        if (!hit) add('warn', 'y.name', 'Y', `Name the model you preferred (${e.name}) in the rationale.`);
+      }
+      if (!/\b(?:T\s?\d+|turns?\s*\d+)/i.test(t)) add('warn', 'y.turns', 'Y', 'Point to the turns where the difference showed (T1, T3…).');
+      if (U.sentences(t).length < 2) add('tip', 'y.short', 'Y', 'Say why, not only which: the issues and the turns where the difference showed.');
+      if (/\b(?:longer|more detailed|more thorough|ran (?:it )?first|ran (?:it )?last)\b/i.test(t)) add('tip', 'y.length', 'Y', 'A longer response isn’t a better one, and run order never decides.');
+    }
+    return out;
+  };
+
   /* A starting outline for the justification. */
   R.outline = function (P, r) {
     if (!r || r.missing.length || r.undecided || r.order.length < 2) return '';
@@ -2831,15 +2981,17 @@ HiveTool.project({
 
   /* Columns 6 and 7. rows: [{ v: 'Yes'|'No'|'N/R', flag, turns, why }]. */
   C.rubric = function (P, rows) {
-    const c6 = [], c7 = [];
+    const c6 = [], c7 = [], inC7 = P.rubricFlags === 'c7';
     (rows || []).forEach((r, i) => {
       const n = `#${i + 1}: `;
-      c6.push(n + (r.v || '') + (r.flag && r.v !== 'N/R' ? ` [FLAG: ${r.flag}]` : ''));
-      if (r.v === 'N/R') { c7.push(n + 'N/R'); return; }
+      c6.push(n + (r.v || '') + (!inC7 && r.flag && r.v !== 'N/R' ? ` [FLAG: ${r.flag}]` : ''));
+      const why = oneLine(r.why).replace(/^[.\s]+/, '');
+      if (r.v === 'N/R') { c7.push(n + 'N/R' + (P.nrWhy && why ? ` (${why.replace(/^\(|\)$/g, '')})` : '')); return; }
       const t = C.turns(r.turns);
       if (P.col7 === 'justification') {
-        const why = oneLine(r.why).replace(/^[.\s]+/, '');
-        c7.push(n + (t ? `Turns: ${t}` : '') + (why ? (t ? '. ' : '') + why.charAt(0).toUpperCase() + why.slice(1) : ''));
+        const flag = inC7 && r.flag ? ` [FLAG: ${r.flag}]` : '';
+        const w = why ? why.charAt(0).toUpperCase() + why.slice(1) : '';
+        c7.push(n + (t ? `Turns: ${t}` : '') + flag + (w ? (flag ? ' ' : t ? '. ' : '') + w : ''));
       } else c7.push(n + t);
     });
     return { 6: c6.join('\n'), 7: c7.join('\n') };
@@ -2871,7 +3023,7 @@ HiveTool.project({
     }
     const rubric = m.rubric.items.map((x, i) => {
       const j = m.rturns.items[i] || {};
-      return { v: x.v || '', flag: x.flag || '', turns: j.nums ? j.nums.join(', ') : '', why: j.why || '' };
+      return { v: x.v || '', flag: x.flag || j.flag || '', turns: j.nums ? j.nums.join(', ') : '', why: j.why || '' };
     });
     const side = (x) => ({ na: !!x.na, items: (x.items || []).map((it) => ({ cat: it.cat || '', text: it.text || '' })) });
     return { sat: m.sat ? m.sat.score : null, slots, rubric, fit: m.fit ? m.fit.n : null, good: side(m.good), bad: side(m.bad), summary: m.summary };
@@ -2897,6 +3049,8 @@ HiveTool.project({
 
   /* ---------- icons (24px, stroked) ---------- */
   const P_ = {
+    steps: '<path d="M4 20h5v-5h5v-5h5V5"/><path d="M4 20h16"/>',
+    back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     check: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4.2-4.5"/>',
     issues: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17.2h.01"/>',
@@ -3374,7 +3528,7 @@ HiveTool.project({
   function blankTask(P, keep) {
     const ents = {};
     P.entities.forEach((e) => { ents[e.name] = { cols: {}, lastTurn: '' }; });
-    return { type: keep && keep.type ? keep.type : (P.taskTypes ? P.taskTypes[0].id : null), ent: keep && keep.ent ? keep.ent : P.entities[0].name, ents, criteria: 0, rubricText: '', pairs: {}, just: '', guardrail: '', checks: {} };
+    return { type: keep && keep.type ? keep.type : (P.taskTypes ? P.taskTypes[0].id : null), ent: keep && keep.ent ? keep.ent : P.entities[0].name, ents, criteria: 0, rubricText: '', pairs: {}, just: '', guardrail: '', sxsPick: '', sxsWhy: '', checks: {}, step: 0 };
   }
   function read() { try { return JSON.parse(root.localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   const S = read();
@@ -3388,6 +3542,8 @@ HiveTool.project({
     const P = HT.projects[id], cur = S.p[id] || {};
     const t = Object.assign(blankTask(P), cur);
     P.entities.forEach((e) => { t.ents[e.name] = Object.assign({ cols: {}, lastTurn: '' }, (cur.ents || {})[e.name] || {}); });
+    /* A project that gained task types keeps working: pick the first type for drafts saved before. */
+    if (P.taskTypes && !P.taskTypes.some((x) => x.id === t.type)) t.type = P.taskTypes[0].id;
     S.p[id] = t;
   });
   app.state = S;
@@ -3410,6 +3566,8 @@ HiveTool.project({
   app.entity = (name) => app.P.entities.filter((e) => e.name === name)[0];
   app.cols = (name) => app.ps.ents[name || app.ent()].cols;
   app.hasRanking = () => app.P.hasRanking(app.ps.type);
+  /* UK Beekeeper tasks: a side-by-side preference instead of the ranking. */
+  app.isSxs = () => { const t = app.P.taskType(app.ps.type); return !!(t && t.sxs); };
   app.noun = () => app.P.noun;
   let version = 0; const cache = {};
   const bust = () => { version++; };
@@ -3458,6 +3616,10 @@ HiveTool.project({
   });
   app.ranking = () => HT.ranking.compute(app.P, app.rows(), app.ps.pairs);
   app.rankingProblems = () => {
+    if (app.isSxs()) {
+      const rows = app.rows();
+      return { r: { missing: rows.filter((x) => !x.sat).map((x) => x.name), sxs: true }, problems: HT.ranking.lintSxs(app.P, rows, app.ps.sxsPick || '', app.ps.sxsWhy || '') };
+    }
     const r = app.ranking();
     if (r.missing.length) return { r, problems: [] };
     const g = r.inversions && r.inversions.length ? app.ps.guardrail : (app.P.ranking.guardrailField ? app.P.ranking.guardrailField.none : '');
@@ -3534,8 +3696,8 @@ HiveTool.project({
         ${P.taskTypes ? `<div class="seg sm top-type" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${t.id === app.ps.type}" title="${UI.esc(t.note)}">${UI.esc(t.name)}</button>`).join('')}</div>` : `<span class="hint tagline hide-sm">${UI.esc(P.tagline)}</span>`}
       </div>
       <div class="top-end">
-        <a class="btn ghost hide-sm" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
-        <a class="btn ghost hide-sm" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
+        <a class="btn ghost hide-sm hide-md" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
+        <a class="btn ghost hide-sm hide-md" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
         <button class="btn hide-sm" type="button" data-new title="Clear every draft of this ${UI.esc(P.name)} task">${UI.icon('fresh', 16)} New task</button>
         <button class="ibtn hide-sm" type="button" data-tour aria-label="Take the tour" title="Take the tour">${UI.icon('help', 19)}</button>
         <button class="ibtn hide-sm" type="button" data-theme-btn aria-label="Theme: ${S.theme}. Change the theme" title="Theme: ${S.theme}">${UI.icon(themeIcon, 19)}</button>
@@ -3573,8 +3735,9 @@ HiveTool.project({
       const a = rail.querySelector(`[data-tool="${t.id}"] .dot`); if (!a) return;
       let st;
       if (t.id === 'ranking') {
-        if (!app.hasRanking()) st = 'empty';
-        else { const { r, problems } = app.rankingProblems(); st = r.missing.length ? 'empty' : problems.some((p) => p.sev === 'error') ? 'error' : problems.some((p) => p.sev === 'warn') ? 'warn' : 'ok'; }
+        if (!app.hasRanking() && !app.isSxs()) st = 'empty';
+        else if (app.isSxs() && !app.ps.sxsPick && !String(app.ps.sxsWhy || '').trim()) st = 'empty';
+        else { const { r, problems } = app.rankingProblems(); st = r.missing.length && !r.sxs ? 'empty' : problems.some((p) => p.sev === 'error') ? 'error' : problems.some((p) => p.sev === 'warn') ? 'warn' : 'ok'; }
       } else st = app.status(app.ent(), t.cols);
       a.className = 'dot ' + st;
       a.title = { empty: 'Not started', part: 'In progress', error: 'Has errors', warn: 'Has warnings', ok: 'Looks right' }[st];
@@ -3669,7 +3832,7 @@ HiveTool.project({
   /* ---------- the steps ---------- */
   function buildSteps() {
     const P = app.P, n = P.noun, small = phone();
-    const single = !!P.taskTypes && app.ps.type === 'single';
+    const sxs = !!app.isSxs && app.isSxs(), ranked = app.hasRanking();
     const s = [
       {
         id: 'project', route: 'overview', target: '.top .seg[aria-label="Project"]',
@@ -3678,9 +3841,14 @@ HiveTool.project({
           (P.taskTypes ? (small ? ' Beehive also has Comparison and Single model tasks, in the ⋯ menu.' : ' Beehive also has Comparison and Single model tasks, next to it.') : '')
       },
       {
+        id: 'steps', route: 'overview', target: '.rail [data-tool="steps"]',
+        title: 'New here? Go step by step',
+        body: 'Step by step walks you through the whole task, one step at a time: each ' + n.one + ', then the rubric, then the ' + (sxs ? 'side by side' : 'ranking') + '. Every step tells you pass or fail, why, and what to fix. Already wrote it? Paste to check does the same for what you paste.'
+      },
+      {
         id: 'tools', route: 'overview', target: '.rail',
         title: 'All the tools, in one place',
-        body: 'The builders write each column in the exact format, the Row check lints a whole row, and the Tag finder looks up tags. A tool\'s dot shows how its columns look: green is right, amber has warnings, red has errors, a ring means in progress.'
+        body: 'The builders write each column in the exact format, Paste to check lints what you already wrote, and the Tag finder looks up tags. A tool\'s dot shows how its columns look: green is right, amber has warnings, red has errors, a ring means in progress.'
       },
       {
         id: 'rating', route: 'issues', target: '.ebar',
@@ -3695,7 +3863,7 @@ HiveTool.project({
       {
         id: 'lint', route: 'check', target: '.led[data-col="4"]',
         title: 'Mistakes are underlined',
-        body: 'Paste a row into the Row check and each mistake is underlined where it is. ' +
+        body: 'Paste what you wrote into Paste to check, and each mistake is underlined where it is. ' +
           (small ? 'Tap one to read what\'s wrong, just under the box.' : 'Point at one, or put the cursor on it, to read what\'s wrong.') + ' This sample has a few slips on purpose.'
       },
       {
@@ -3704,7 +3872,12 @@ HiveTool.project({
         body: '“Fix all format slips” repairs numbering, spacing, brackets and exact names, never your wording, and you can undo it. Further down, the pre-submission checklist ticks itself from your columns.'
       }
     ];
-    if (!single) s.push({
+    if (sxs) s.push({
+      id: 'ranking', route: 'ranking', target: '#rk-res',
+      title: 'Give the side by side',
+      body: 'UK tasks compare two models: pick one of the five options, then say which you preferred and why, with the turns. It checks the preference against your scores.'
+    });
+    else if (ranked) s.push({
       id: 'ranking', route: 'ranking', target: '#rk-res',
       title: `Rank the three ${n.many}`,
       body: `It orders the ${n.many} by Overall satisfaction, walks the tie-breakers with you, checks the rubric guardrail, and lints your justification against your ranks.`
@@ -3983,7 +4156,8 @@ HiveTool.project({
   const HT = root.HiveTool, UI = HT.ui;
 
   const CARDS = [
-    ['check', 'Row check', 'Columns 2 to 10', (n) => `Type or paste what you wrote for one ${n.one}. Every mistake is underlined where it is, and format slips fix in one click.`],
+    ['steps', 'Step by step', 'The whole task', (n) => `One step at a time: each ${n.one}, the rubric, then the ranking or the SxS. Every step says pass or fail, why, and what to fix.`],
+    ['check', 'Paste to check', 'Columns 2 to 10', (n) => `Type or paste what you wrote for one ${n.one}. Every mistake is underlined where it is, and format slips fix in one click.`],
     ['issues', 'Issues builder', 'Columns 2 to 5', () => 'Pick the satisfaction, search the exact L3 tags in your own words, and write what went wrong. The columns come out perfectly formatted.'],
     ['rubric', 'Rubric builder', 'Columns 6 and 7', () => 'Yes, No or N/R per criterion, with turns and flags, numbered the same way in both columns.'],
     ['fit', 'Country fit builder', 'Columns 8 to 10', () => 'The 3-point rating and [Category]: Comment lines, with the N/A rules applied for you.'],
@@ -4018,7 +4192,7 @@ HiveTool.project({
         <div class="hero-art">${UI.logo('')}</div>
         <h1>Build every column.<br><em>Lint every row.</em></h1>
         <p>Hive Tool is the contributor's toolkit for <b>Beehive</b> and <b>Beekeeper</b>. The builders write each column in the exact format, and the linter catches what QC would send back, before you submit.</p>
-        <div class="row"><a class="btn pri" href="#/check">${UI.icon('check', 16)} Check a row</a><a class="btn" href="#/issues">${UI.icon('issues', 16)} Start rating</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button><a class="btn ghost" href="${activeHub.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 15)} Open ${UI.esc(activeHub.name)}</a></div>
+        <div class="row"><a class="btn pri" href="#/steps">${UI.icon('steps', 16)} Start step by step</a><a class="btn" href="#/check">${UI.icon('paste', 16)} Paste to check</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button><a class="btn ghost" href="${activeHub.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 15)} Open ${UI.esc(activeHub.name)}</a></div>
       </section>
 
       <div style="margin-top:18px">
@@ -4026,6 +4200,7 @@ HiveTool.project({
           <div class="card-h"><h2>${UI.icon('play', 18)} How to use Hive Tool</h2><span class="chip amber">Walkthrough video</span></div>
           <p class="hint" style="margin:6px 0 12px">Watch how to use Hive Tool for ${UI.esc(P.name)} — build every column in the exact format, lint your row, and catch QC send-backs before submitting.</p>
           <video controls preload="metadata" playsinline style="width:100%;max-height:480px;border-radius:12px;background:#000;display:block">
+            <source src="https://jp-999.github.io/hive-tool/assets/hive-tool-walkthrough.mp4" type="video/mp4">
             <source src="assets/hive-tool-walkthrough.mp4" type="video/mp4">
           </video>
         </section>
@@ -4059,7 +4234,7 @@ HiveTool.project({
         <li><a href="#/fit">${UI.icon('fit', 18)} Country fit</a><p>For each ${n.one}: the rating and the comments (Columns 8 to 10).</p></li>
         <li><a href="#/rubric">${UI.icon('rubric', 18)} Rubric</a><p>After all ${n.many} are rated: score the criteria (Columns 6 and 7).</p></li>
         <li><a href="#/ranking">${UI.icon('ranking', 18)} Ranking</a><p>${P.taskTypes ? 'Comparison tasks: ' : ''}rank by satisfaction and justify it.</p></li>
-        <li><a href="#/check">${UI.icon('check', 18)} Row check</a><p>Paste what you wrote and fix what it finds.</p></li>
+        <li><a href="#/check">${UI.icon('check', 18)} Paste to check</a><p>Paste what you wrote and fix what it finds.</p></li>
       </ol>
 
       <h2 class="sec-h">Tools</h2>
@@ -4067,6 +4242,185 @@ HiveTool.project({
 
       <div class="note info" style="margin-top:22px"><p>${UI.icon('lock', 15)} <b>Private by design.</b> Hive Tool runs entirely in this page: what you type is saved in this browser only, so you can switch tools mid-task. Use <b>New task</b> at the top to clear everything for the next row.</p></div>
       <p class="credits">Hive Tool · Made by <b>Taha H</b> for the Beehive and Beekeeper contributors</p>`;
+    }
+  });
+})(window);
+
+/* ---- src/ui/tool-steps.js ---- */
+/* Hive Tool · Step by step: the whole task one step at a time, with pass or fail at every step.
+ *
+ * It reuses the builders: each step shows one of them for one model, and the bar at the bottom
+ * says whether that step passes, what's left, and where to go next. The last step is the result
+ * for the whole task, with every field ready to copy into the task.
+ */
+(function (root) {
+  'use strict';
+  const HT = root.HiveTool, U = HT.util, UI = HT.ui;
+  const tool = (id) => HT.tools.filter((t) => t.id === id)[0];
+
+  /* The steps for the project and task type in use. */
+  function plan(app) {
+    const P = app.P, names = app.entNames(), sxs = app.isSxs(), rank = app.hasRanking();
+    const sh = (n) => (app.entity(n) || {}).short || n;
+    const s = [{ id: 'type', title: 'Your task', short: 'Your task' }];
+    names.forEach((n) => {
+      s.push({ id: 'rate', ent: n, tool: 'issues', cols: ['2', '3', '4', '5'], title: `${n}: satisfaction and issues`, short: `${sh(n)} · issues` });
+      s.push({ id: 'fit', ent: n, tool: 'fit', cols: ['8', '9', '10'], title: `${n}: country fit`, short: `${sh(n)} · country fit` });
+    });
+    names.forEach((n) => s.push({ id: 'rubric', ent: n, tool: 'rubric', cols: ['6', '7'], title: `Rubric for ${n}`, short: `Rubric · ${sh(n)}` }));
+    if (sxs) s.push({ id: 'rank', tool: 'ranking', title: 'Side by side (SxS)', short: 'SxS' });
+    else if (rank) s.push({ id: 'rank', tool: 'ranking', title: `Rank the ${names.length} ${P.noun.many}`, short: 'Ranking' });
+    s.push({ id: 'result', title: 'Result', short: 'Result' });
+    return s;
+  }
+
+  /* Where a step stands: empty, part, error, warn or ok, with its problems. */
+  function check(app, st) {
+    if (st.id === 'type') return { state: 'ok', probs: [] };
+    if (st.id === 'rank') {
+      const sxs = app.isSxs();
+      if (sxs && !app.ps.sxsPick && !String(app.ps.sxsWhy || '').trim()) return { state: 'empty', probs: [] };
+      const { r, problems } = app.rankingProblems();
+      if (!sxs && r.missing && r.missing.length) return { state: 'empty', probs: [], missing: r.missing };
+      const probs = problems.filter((p) => p.sev !== 'tip');
+      return { state: probs.some((p) => p.sev === 'error') ? 'error' : probs.length ? 'warn' : 'ok', probs };
+    }
+    if (st.id === 'result') return { state: 'ok', probs: [] };
+    const state = app.status(st.ent, st.cols);
+    const probs = state === 'empty' ? [] : app.lint(st.ent).problems.filter((p) => st.cols.indexOf(p.col) >= 0 && p.sev !== 'tip');
+    return { state, probs };
+  }
+  const WORD = { empty: 'Not started', part: 'In progress', error: 'Has errors', warn: 'Has warnings', ok: 'Passes' };
+
+  HT.tool({
+    id: 'steps', title: 'Step by step', short: 'Step by step', sub: 'Guided, with pass or fail', icon: 'steps', group: 'start', cols: null,
+    render(host, app) {
+      const P = app.P, ps = app.ps;
+      let inner = null;
+      host.innerHTML = `<div class="wz">
+        <div class="wz-top">
+          <div class="wz-title"><span class="th-ic">${UI.icon('steps', 22)}</span><div><h1>Step by step</h1><p class="hint">${UI.esc(P.name)}${P.taskTypes ? ' · ' + UI.esc(P.taskType(ps.type).name) : ''} · one step at a time, with pass or fail at each step.</p></div></div>
+          <div class="wz-prog"><div class="wz-bar"><i></i></div><span id="wz-n"></span></div>
+          <nav class="wz-nav" aria-label="Steps" id="wz-nav"></nav>
+        </div>
+        <div class="wz-body" id="wz-body"></div>
+        <div class="wz-foot" id="wz-foot" role="region" aria-label="This step"></div>
+      </div>`;
+      const nav = host.querySelector('#wz-nav'), body = host.querySelector('#wz-body'), foot = host.querySelector('#wz-foot');
+
+      const steps = () => plan(app);
+      const at = () => Math.max(0, Math.min(steps().length - 1, +ps.step || 0));
+
+      function paintNav() {
+        const ss = steps(), k = at();
+        nav.innerHTML = ss.map((st, i) => {
+          const c = check(app, st);
+          return `<button type="button" data-step="${i}"${i === k ? ' aria-current="step"' : ''} title="${UI.esc(st.title)}: ${WORD[c.state]}"><i class="dot ${st.id === 'type' || st.id === 'result' ? '' : c.state}" aria-hidden="true"></i><b>${i + 1}</b><span>${UI.esc(st.short)}</span></button>`;
+        }).join('');
+        host.querySelector('.wz-bar i').style.width = ((k + 1) / ss.length) * 100 + '%';
+        host.querySelector('#wz-n').textContent = `Step ${k + 1} of ${ss.length}`;
+        const cur = nav.querySelector('[aria-current]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
+
+      function paintFoot() {
+        const ss = steps(), k = at(), st = ss[k], c = check(app, st);
+        const next = ss[k + 1], prev = ss[k - 1];
+        let verdict = '';
+        if (st.id === 'type') verdict = `<span class="wz-v">${UI.icon('list', 18)} ${U.plural(ss.length - 2, 'step')} to go, then the result.</span>`;
+        else if (st.id === 'result') verdict = '';
+        else if (c.state === 'empty') verdict = `<span class="wz-v">${UI.icon('list', 18)} Not filled in yet${c.missing && c.missing.length ? `: rate ${UI.esc(c.missing.join(' and '))} first` : ''}.</span>`;
+        else if (c.state === 'ok') verdict = `<span class="wz-v ok">${UI.icon('ok', 18)} This step passes.</span>`;
+        else {
+          const e = c.probs.filter((p) => p.sev === 'error').length, w = c.probs.length - e;
+          verdict = `<button type="button" class="wz-v ${c.state === 'error' ? 'error' : 'warn'}" data-why>${UI.icon('alert', 18)} ${c.state === 'part' ? 'In progress: ' : ''}${e ? U.plural(e, 'error') : ''}${e && w ? ', ' : ''}${w ? U.plural(w, 'warning') : ''}${!e && !w ? 'not finished' : ''} · <u>why</u></button>`;
+        }
+        foot.innerHTML = `${prev ? `<button class="btn" type="button" data-go="${k - 1}">${UI.icon('back', 16)} Back</button>` : '<span></span>'}
+          ${verdict}
+          ${next ? `<button class="btn pri" type="button" data-go="${k + 1}">${k === 0 ? 'Start' : 'Next'} ${UI.icon('arrow', 16)}<small>${UI.esc(next.short)}</small></button>` : '<span></span>'}`;
+      }
+
+      function paintBody() {
+        if (inner) { try { inner(); } catch (e) { /* ignore */ } inner = null; }
+        const ss = steps(), k = at(), st = ss[k];
+        body.innerHTML = '';
+        body.className = 'wz-body wz-' + st.id;
+        if (st.id === 'type') return typeStep();
+        if (st.id === 'result') return resultStep();
+        if (st.ent) ps.ent = st.ent;
+        const box = UI.h(`<section class="wz-step"><div class="wz-h"><span class="wz-k">${k + 1}</span><div><h2>${UI.esc(st.title)}</h2><p class="hint">${UI.esc(intro(st))}</p></div></div><div class="wz-tool"></div></section>`);
+        body.appendChild(box);
+        const t = tool(st.tool);
+        inner = t.render(box.querySelector('.wz-tool'), app) || null;
+      }
+      function intro(st) {
+        const n = P.noun;
+        if (st.id === 'rate') return `Pick the satisfaction for ${st.ent}, then each issue: describe it in your own words to find the exact tag, then what went wrong and the turns.`;
+        if (st.id === 'fit') return `How well ${st.ent} fitted your country across the whole conversation, and the [Category]: Comment lines.`;
+        if (st.id === 'rubric') return `Score each criterion for ${st.ent} on the final state of the conversation, with the turns. Flag a criterion only if it is broken.`;
+        if (st.id === 'rank') return app.isSxs() ? 'Pick one of the five options, then say which model you preferred and why, with the turns.' : `Rank by Overall satisfaction first. If ${n.many} are tied, it walks the tie-breakers with you.`;
+        return '';
+      }
+
+      function typeStep() {
+        const ss = steps();
+        body.innerHTML = `<section class="wz-step">
+          <div class="wz-h"><span class="wz-k">1</span><div><h2>Your task</h2><p class="hint">Pick the project and the task type. Everything after follows the rules for it.</p></div></div>
+          <div class="wz-pick" role="group" aria-label="Project">${HT.projectOrder.map((id) => { const X = HT.projects[id]; return `<button type="button" data-proj="${id}" aria-pressed="${id === app.state.project}"><b>${UI.esc(X.name)}</b><small>${UI.esc(X.tagline)}</small></button>`; }).join('')}</div>
+          ${P.taskTypes ? `<h3 class="wz-sub">Task type</h3><div class="wz-pick" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-ttype="${t.id}" aria-pressed="${t.id === ps.type}"><b>${UI.esc(t.name)}</b><small>${UI.esc(t.note)}</small></button>`).join('')}</div>` : ''}
+          <h3 class="wz-sub">What you’ll do</h3>
+          <ol class="wz-list">${ss.slice(1).map((st) => `<li>${UI.esc(st.title)}</li>`).join('')}</ol>
+          <p class="hint">Your drafts are saved in this browser as you go. To start a new task, use <b>New task</b> at the top: you can undo it.</p>
+        </section>`;
+      }
+
+      function resultStep() {
+        const ss = steps(), names = app.entNames();
+        const checks = ss.map((st, i) => ({ st, i, c: check(app, st) })).filter((x) => x.st.id !== 'type' && x.st.id !== 'result');
+        const bad = checks.filter((x) => x.c.state === 'error'), warn = checks.filter((x) => x.c.state === 'warn'), todo = checks.filter((x) => x.c.state === 'empty' || x.c.state === 'part');
+        let head;
+        if (!bad.length && !warn.length && !todo.length) head = `<div class="big-state ok"><span class="bee-ok">${UI.bee(34)}</span><div>Ready to submit<small>Every step passes. Copy each field into the task.</small></div></div>`;
+        else if (bad.length || todo.length) head = `<div class="big-state error">${UI.icon('alert', 26)}<div>Not ready yet<small>${[bad.length ? U.plural(bad.length, 'step') + ' with errors' : '', todo.length ? U.plural(todo.length, 'step') + ' not finished' : '', warn.length ? U.plural(warn.length, 'step') + ' with warnings' : ''].filter(Boolean).join(' · ')}</small></div></div>`;
+        else head = `<div class="big-state warn">${UI.icon('alert', 26)}<div>Almost: ${U.plural(warn.length, 'step')} with warnings<small>No errors. Check the warnings before you submit.</small></div></div>`;
+        const left = checks.filter((x) => x.c.state !== 'ok');
+        const fields = (n) => {
+          const c = app.cols(n), out = [];
+          [['2', P.columns[2]], ['3', P.columns[3]], ['4', P.columns[4]], ['5', P.columns[5]], ['8', P.columns[8]], ['9', P.columns[9]], ['10', P.columns[10]], ['6', P.columns[6]], ['7', P.columns[7]]].forEach(([k, label]) => out.push(UI.out(label, c[k] || '', 'Empty')));
+          return out.join('');
+        };
+        body.innerHTML = `<section class="wz-step">
+          <div class="wz-h"><span class="wz-k">${ss.length}</span><div><h2>Result</h2><p class="hint">The whole task at a glance: what passes, what’s left, and every field to copy.</p></div></div>
+          ${head}
+          ${left.length ? `<ul class="wz-left">${left.map((x) => `<li><i class="dot ${x.c.state}" aria-hidden="true"></i><span><b>${UI.esc(x.st.title)}</b><small>${UI.esc(WORD[x.c.state])}${x.c.probs.length ? ': ' + UI.esc(x.c.probs[0].fmsg || x.c.probs[0].msg).replace(/`/g, '') : ''}</small></span><button class="btn sm" type="button" data-go="${x.i}">Go to step ${x.i + 1}</button></li>`).join('')}</ul>` : ''}
+          <h3 class="wz-sub">Fields to copy into the task</h3>
+          <div class="wz-copy">${names.map((n) => `<details class="card"${n === names[0] ? ' open' : ''}><summary><b>${UI.esc(n)}</b> <span class="chip">${UI.esc(WORD[app.status(n)] || '')}</span></summary>${fields(n)}</details>`).join('')}</div>
+          ${app.hasRanking() || app.isSxs() ? `<p class="hint" style="margin-top:12px">The ${app.isSxs() ? 'SxS fields are' : 'ranking fields are'} on the <a href="#" data-go="${ss.findIndex((x) => x.id === 'rank')}">${app.isSxs() ? 'SxS' : 'ranking'} step</a>, ready to copy.</p>` : ''}
+        </section>`;
+      }
+
+      function show(i, focus) {
+        ps.step = i; app.save();
+        paintNav(); paintBody(); paintFoot();
+        if (focus) { const h = body.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } root.scrollTo(0, 0); }
+      }
+
+      host.addEventListener('click', (e) => {
+        const go = e.target.closest('[data-go]'), step = e.target.closest('[data-step]');
+        if (go) { e.preventDefault(); show(+go.getAttribute('data-go'), true); return; }
+        if (step) { show(+step.getAttribute('data-step'), true); return; }
+        if (e.target.closest('[data-why]')) {
+          const p = body.querySelector('#is-probs, #rb-probs, #cf-probs, #rk-probs, #sx-probs');
+          if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          return;
+        }
+        const pj = e.target.closest('[data-proj]');
+        if (pj && pj.getAttribute('data-proj') !== app.state.project) { app.state.project = pj.getAttribute('data-proj'); app.ps.step = 0; app.save(); app.touch(); app.render(); return; }
+        const tt = e.target.closest('[data-ttype]');
+        if (tt && tt.getAttribute('data-ttype') !== ps.type) { ps.type = tt.getAttribute('data-ttype'); ps.step = 0; app.save(); app.touch(); app.render(); }
+      });
+      const off = app.on('cols', () => { paintNav(); paintFoot(); });
+      const offRank = app.on('rank', () => { paintNav(); paintFoot(); });
+      show(at(), false);
+      return () => { off(); offRank(); if (inner) { try { inner(); } catch (e) { /* ignore */ } } };
     }
   });
 })(window);
@@ -4108,7 +4462,7 @@ HiveTool.project({
   const SUB = { 2: 'one of 5 options', 3: 'L2s, biggest impact first', 4: '#n: [L3 Loss Tag] - …', 5: 'turns per issue', 6: 'Yes, No or N/R', 7: '', 8: 'one of 3 options', 9: '[Category]: Comment', 10: '[Category]: Comment' };
 
   HT.tool({
-    id: 'check', title: 'Row check', short: 'Row check', sub: 'Lint Columns 2–10', icon: 'check', group: 'check', rating: true, cols: COLS,
+    id: 'check', title: 'Paste to check', short: 'Paste to check', sub: 'Check what you wrote', icon: 'check', group: 'check', rating: true, cols: COLS,
     render(host, app) {
       const P = app.P, name = app.ent(), noun = P.noun, ps = app.ps;
       const hide = app.state.hide = app.state.hide || { error: false, warn: false, tip: false };
@@ -4480,9 +4834,9 @@ HiveTool.project({
           <div class="crit-g">
             <div><span class="lbl">Column 6</span><div class="vals" role="group" aria-label="Score for criterion ${i + 1}">${['Yes', 'No', 'N/R'].map((v) => `<button type="button" data-v="${v}" aria-pressed="${r.v === v}">${v}</button>`).join('')}</div></div>
             <label><span class="lbl">Turns · Column 7</span><input class="in" data-f="turns" inputmode="numeric" autocomplete="off" placeholder="${r.v === 'N/R' ? 'N/R' : '2, 5'}" value="${UI.esc(r.v === 'N/R' ? '' : r.turns)}"${r.v === 'N/R' ? ' disabled' : ''}></label>
-            <label><span class="lbl">Flag, only if broken</span><select class="in" data-f="flag"${r.v === 'N/R' ? ' disabled' : ''}><option value="">No flag</option>${P.flags.map((f) => `<option value="${UI.esc(f.name)}"${r.flag === f.name ? ' selected' : ''}>[FLAG: ${UI.esc(f.name)}]</option>`).join('')}</select></label>
+            <label><span class="lbl">${P.rubricFlags === 'c7' ? 'Flag, only if broken · Column 7' : 'Flag, only if broken'}</span><select class="in" data-f="flag"${r.v === 'N/R' ? ' disabled' : ''}><option value="">No flag</option>${P.flags.map((f) => `<option value="${UI.esc(f.name)}"${r.flag === f.name ? ' selected' : ''}>[FLAG: ${UI.esc(f.name)}]</option>`).join('')}</select></label>
           </div>
-          ${just ? `<label style="display:block;margin-top:10px"><span class="lbl">Why · Column 7, after the turns</span><input class="in" data-f="why" autocomplete="off" placeholder="What the ${UI.esc(noun.one)} did, e.g. Saved the draft in Gmail and left it unsent." value="${UI.esc(r.why)}"${r.v === 'N/R' ? ' disabled' : ''}></label>` : ''}
+          ${just ? `<label style="display:block;margin-top:10px"><span class="lbl">${r.v === 'N/R' && P.nrWhy ? 'Why N/R · Column 7' : 'Why · Column 7, after the turns'}</span><input class="in" data-f="why" autocomplete="off" placeholder="${r.v === 'N/R' && P.nrWhy ? 'Why the branch never came up, e.g. The follow-up never came up.' : `What the ${UI.esc(noun.one)} did, e.g. Saved the draft in Gmail and left it unsent.`}" value="${UI.esc(r.why)}"${r.v === 'N/R' && !P.nrWhy ? ' disabled' : ''}></label>` : ''}
           ${r.flag && r.v !== 'N/R' ? `<p class="hint" style="margin:8px 0 0">${UI.esc(P.flags.filter((f) => f.name === r.flag)[0].when)} The flag never changes the score.</p>` : ''}
           <ul class="slot-msgs" data-msgs></ul>
         </div>`).join('');
@@ -4689,10 +5043,72 @@ HiveTool.project({
   'use strict';
   const HT = root.HiveTool, U = HT.util, UI = HT.ui;
 
+  /* UK tasks: the side-by-side preference (one of five) and the SxS Rationale. */
+  function renderSxs(host, app, tool) {
+    const P = app.P, ps = app.ps, names = app.entNames(), esc = UI.esc;
+    host.innerHTML = `${app.head(Object.assign({}, tool, { title: 'SxS helper' }), `UK tasks compare <b>${esc(names[0])}</b> and <b>${esc(names[1])}</b>. Pick one of the five options, then write the SxS Rationale: which model you preferred and why, with the issues and the turns where the difference showed.`)}
+      <div class="split">
+        <div>
+          <section class="card" id="rk-res">
+            <div class="card-h"><h2>What you recorded</h2></div>
+            <div id="sx-rows"></div>
+          </section>
+          <section class="card" style="margin-top:16px">
+            <div class="card-h"><h2>SxS Preference</h2></div>
+            <div class="pick5 sxs" role="group" aria-label="SxS Preference">${P.sxs.options.map((o) => `<button type="button" class="opt" data-pick="${esc(o)}" aria-pressed="${ps.sxsPick === o}"><b>${esc(o)}</b></button>`).join('')}</div>
+            <p class="hint" id="sx-hint" style="margin:12px 0 0"></p>
+          </section>
+          <section class="card" style="margin-top:16px" id="sx-j"><div class="card-h"><h2>SxS Rationale</h2><span class="hint">Which one, and why, with the turns</span></div></section>
+        </div>
+        <aside class="side" aria-label="SxS fields and problems">
+          <section class="card" id="sx-out"></section>
+          <section class="card" id="sx-probs"></section>
+        </aside>
+      </div>`;
+    const rowsBox = host.querySelector('#sx-rows'), hint = host.querySelector('#sx-hint'), out = host.querySelector('#sx-out'), probsBox = host.querySelector('#sx-probs');
+    const ed = UI.editor({ col: 'Y', label: 'Your rationale', value: ps.sxsWhy || '', rows: 4, placeholder: `${names[0]} is somewhat better: … (T2, T4). ${names[1]} …`, onInput: (v) => { ps.sxsWhy = v; app.save(); paint(); }, onFix: () => {} });
+    host.querySelector('#sx-j').appendChild(ed.el);
+    function paintRows() {
+      const rows = app.rows();
+      rowsBox.innerHTML = `<div style="overflow-x:auto"><table class="rk-table"><thead><tr><th scope="col">Model</th><th scope="col">Overall satisfaction</th><th scope="col">Rubric Yes</th></tr></thead><tbody>${rows.map((r) => {
+        const e = app.entity(r.name);
+        return `<tr><td><span class="rk-name"><span class="eav ${e.tone}">${esc(e.short.charAt(0))}</span>${esc(r.name)}</span></td>
+          <td><select class="in sm" data-sat="${esc(r.name)}" aria-label="Overall satisfaction of ${esc(r.name)}"><option value="">Not rated</option>${P.sat.map((x) => `<option value="${x.score}"${r.sat === x.score ? ' selected' : ''}>${x.score} · ${esc(x.name)}</option>`).join('')}</select></td>
+          <td>${r.total ? `<b>${r.yes}</b>/${r.total}` : '<a href="#/rubric" class="small">Not scored</a>'}</td></tr>`;
+      }).join('')}</tbody></table></div><p class="hint" style="margin:10px 0 0">Changing a score here changes that model’s Overall Satisfaction.</p>`;
+    }
+    function paint() {
+      const rows = app.rows(), a = rows[0], b = rows[1];
+      hint.textContent = !a.sat || !b.sat ? 'Rate both models first: the preference follows your Overall Satisfaction and the rubric.'
+        : a.sat > b.sat ? `Your scores favour ${a.name} (${a.sat} vs ${b.sat}).` : b.sat > a.sat ? `Your scores favour ${b.name} (${b.sat} vs ${a.sat}).`
+          : 'Same score: let the rubric and the issues decide, not length or run order.';
+      const problems = app.rankingProblems().problems;
+      ed.paint(problems.filter((x) => x.col === 'Y'), problems);
+      UI.$$('[data-pick]', host).forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-pick') === ps.sxsPick)));
+      out.innerHTML = `<div class="card-h"><h2>SxS fields</h2></div>${UI.out('SxS Preference', ps.sxsPick || '', 'Pick one of the five')}${UI.out('SxS Rationale', ps.sxsWhy || '', 'Write the rationale')}`;
+      probsBox.innerHTML = `<div class="probs-h"><h2>To fix</h2></div><div style="margin-top:10px">${problems.length ? UI.problemList(problems, { where: HT.ui.where }) : '<p class="empty-ok">The SxS looks right.</p>'}</div>`;
+      app.paintDots(); app.emit('rank');
+    }
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      ps.sxsPick = b.getAttribute('data-pick'); app.save(); paint();
+    });
+    host.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-sat]'); if (!sel) return;
+      const sat = app.P.satByScore(sel.value);
+      app.setCols({ 2: sat ? sat.name : '' }, sel.getAttribute('data-sat'));
+      paintRows(); paint();
+    });
+    paintRows(); paint();
+    const off = app.on('cols', () => { paintRows(); paint(); });
+    return () => off();
+  }
+
   HT.tool({
-    id: 'ranking', title: 'Ranking helper', short: 'Ranking', sub: 'The ranking step', icon: 'ranking', group: 'build', cols: null,
+    id: 'ranking', title: 'Ranking helper', short: 'Ranking', sub: (app) => app.isSxs() ? 'Side by side (SxS)' : 'The ranking step', icon: 'ranking', group: 'build', cols: null,
     render(host, app) {
       const P = app.P, ps = app.ps, noun = P.noun, R = HT.ranking;
+      if (app.isSxs()) return renderSxs(host, app, this);
       if (!app.hasRanking()) {
         host.innerHTML = `${app.head(this, '')}<section class="card"><h2>No ranking step for single-model tasks</h2><p class="muted" style="margin:0">You rate one model only, so there is nothing to rank. Switch the task type to Comparison at the top for three-model tasks.</p></section>`;
         return;
@@ -4793,7 +5209,7 @@ HiveTool.project({
           jBox.querySelector('#rk-count').textContent = ps.just.trim() ? U.plural(sents, 'sentence') + ' · 3 to 5' : '3 to 5 sentences';
         }
         probsBox.innerHTML = `<div class="probs-h"><h2>To fix</h2></div><div style="margin-top:10px">${r.missing.length ? '<p class="empty-ok">Rate every ' + UI.esc(noun.one) + ' to check the ranking.</p>' : problems.length ? UI.problemList(problems, { where: HT.ui.where }) : '<p class="empty-ok">The ranking step looks right.</p>'}</div>`;
-        app.paintDots();
+        app.paintDots(); app.emit('rank');
       }
 
       jBox.innerHTML = `<div class="card-h"><h2>Ranking Justification</h2><span class="hint" id="rk-count"></span></div>

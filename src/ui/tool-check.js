@@ -34,7 +34,7 @@
   const SUB = { 2: 'one of 5 options', 3: 'L2s, biggest impact first', 4: '#n: [L3 Loss Tag] - …', 5: 'turns per issue', 6: 'Yes, No or N/R', 7: '', 8: 'one of 3 options', 9: '[Category]: Comment', 10: '[Category]: Comment' };
 
   HT.tool({
-    id: 'check', title: 'Row check', short: 'Row check', sub: 'Lint Columns 2–10', icon: 'check', group: 'check', rating: true, cols: COLS,
+    id: 'check', title: 'Paste to check', short: 'Paste to check', sub: 'Check what you wrote', icon: 'check', group: 'check', rating: true, cols: COLS,
     render(host, app) {
       const P = app.P, name = app.ent(), noun = P.noun, ps = app.ps;
       const hide = app.state.hide = app.state.hide || { error: false, warn: false, tip: false };

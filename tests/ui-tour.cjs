@@ -21,8 +21,8 @@ const geometry = (p) => p.evaluate(() => {
     over: document.documentElement.scrollWidth - document.documentElement.clientWidth
   };
 });
-const TARGETS = { 'Pick your project': '.top .seg[aria-label="Project"]', 'All the tools, in one place': '.rail', 'Build the issues': '#is-issues .slot', 'Mistakes are underlined': '.led[data-col="4"]', 'Fix the format in one click': '#ck-sum', 'Find any tag': '.tf-search' };
-const targetFor = (title) => TARGETS[title] || (/rating/.test(title) ? '.ebar' : /^Rank/.test(title) ? '#rk-res' : null);
+const TARGETS = { 'Pick your project': '.top .seg[aria-label="Project"]', 'New here? Go step by step': '.rail [data-tool="steps"]', 'All the tools, in one place': '.rail', 'Build the issues': '#is-issues .slot', 'Mistakes are underlined': '.led[data-col="4"]', 'Fix the format in one click': '#ck-sum', 'Find any tag': '.tf-search' };
+const targetFor = (title) => TARGETS[title] || (/rating/.test(title) ? '.ebar' : /^Rank|side by side/.test(title) ? '#rk-res' : null);
 const rectOf = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, sel);
 
 /* What a person would notice: the card off screen or covering the spotlight, the spotlight
@@ -83,7 +83,7 @@ async function walk(p, label, expectSteps, opts = {}) {
   ok(g.open && g.center && /Welcome/.test(g.title) && /Show me around/.test(g.focus) && g.textB <= g.footT + 0.5, 'first visit: the welcome card opens with "Show me around" focused', g);
   const hist0 = await p.evaluate(() => history.length);
   await p.click('.tour [data-t="go"]'); await p.waitForTimeout(500);
-  await walk(p, 'Beehive', 8);
+  await walk(p, 'Beehive', 9);
   ok(await p.evaluate(() => history.length) === hist0, 'the tour adds nothing to the browser history');
   await p.click('.tour [data-t="finish"]'); await p.waitForTimeout(500);
   g = await geometry(p);
@@ -100,15 +100,15 @@ async function walk(p, label, expectSteps, opts = {}) {
   ok(!(await geometry(p)).open, 'after a reload the tour stays closed');
   await p.focus('.top [data-tour]'); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
   g = await geometry(p);
-  ok(g.open && /Step 1 of 8/.test(g.n), 'the ? button starts the tour at step 1', g.n);
+  ok(g.open && /Step 1 of 9/.test(g.n), 'the ? button starts the tour at step 1', g.n);
   await p.keyboard.press('Enter'); await p.waitForTimeout(450);
-  ok(/Step 2 of 8/.test((await geometry(p)).n), 'Enter on Next goes forward');
-  ok(/Step 2 of 8\. All the tools, in one place\. The builders/.test(await p.textContent('.tour-say')), 'screen readers hear each new step');
+  ok(/Step 2 of 9/.test((await geometry(p)).n), 'Enter on Next goes forward');
+  ok(/Step 2 of 9\. New here\? Go step by step\. Step by step walks/.test(await p.textContent('.tour-say')), 'screen readers hear each new step');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(450);
-  ok(/Step 3 of 8/.test((await geometry(p)).n), 'the right arrow goes forward');
+  ok(/Step 3 of 9/.test((await geometry(p)).n), 'the right arrow goes forward');
   await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(450);
   await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(450);
-  ok(/Step 1 of 8/.test((await geometry(p)).n), 'the left arrow goes back');
+  ok(/Step 1 of 9/.test((await geometry(p)).n), 'the left arrow goes back');
   for (let k = 0; k < 4; k++) await p.keyboard.press('Tab');
   ok(await p.evaluate(() => document.querySelector('.tour-card').contains(document.activeElement)), 'Tab stays inside the card');
   await p.keyboard.press('/'); await p.waitForTimeout(300);
@@ -130,12 +130,17 @@ async function walk(p, label, expectSteps, opts = {}) {
   /* ---------- Beehive single-model and Beekeeper ---------- */
   await p.click('[data-type="single"]'); await p.waitForTimeout(200);
   await p.click('.top [data-tour]'); await p.waitForTimeout(600);
-  await walk(p, 'Beehive single-model (no ranking)', 7);
+  await walk(p, 'Beehive single-model (no ranking)', 8);
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.click('[data-type="comparison"]'); await p.waitForTimeout(150);
   await p.click('[data-project="beekeeper"]'); await p.waitForTimeout(200);
+  await p.click('[data-type="uk"]'); await p.waitForTimeout(200);
   await p.click('.top [data-tour]'); await p.waitForTimeout(600);
-  await walk(p, 'Beekeeper', 8);
+  await walk(p, 'Beekeeper UK (side by side)', 9);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  await p.click('[data-type="caau"]'); await p.waitForTimeout(200);
+  await p.click('.top [data-tour]'); await p.waitForTimeout(600);
+  await walk(p, 'Beekeeper', 9);
   await p.click('.tour [data-t="finish"]'); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => JSON.parse(localStorage.getItem('hivetool:v1')).p.beekeeper.ents['Agent Gemini'].cols[2])), 'Beekeeper drafts untouched too');
 
@@ -154,7 +159,7 @@ async function walk(p, label, expectSteps, opts = {}) {
   g = await geometry(q);
   ok(g.open && g.center && g.card.l >= 0 && g.card.r <= g.vw, 'phone: the welcome card fits the screen', g.card);
   await q.click('.tour [data-t="go"]'); await q.waitForTimeout(500);
-  await walk(q, 'Phone', 8);
+  await walk(q, 'Phone', 9);
   ok(/⋯ menu/.test(await q.textContent('#tour-b')), 'phone: the last card points to the ⋯ menu, not the ? button');
   await q.click('.tour [data-t="finish"]'); await q.waitForTimeout(400);
   await q.click('#top-more'); await q.waitForTimeout(150);
@@ -182,7 +187,7 @@ async function walk(p, label, expectSteps, opts = {}) {
     g = await geometry(s);
     ok(g.open && g.card.t >= 0 && g.card.b <= g.vh + 1 && !g.cardScrolls && g.textB <= g.footT + 0.5, `${sc.name}: the welcome card fits`, g.card);
     await s.click('.tour [data-t="go"]'); await s.waitForTimeout(500);
-    await walk(s, sc.name, 8);
+    await walk(s, sc.name, 9);
     await c.close();
   }
 

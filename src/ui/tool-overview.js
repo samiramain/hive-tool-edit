@@ -4,7 +4,8 @@
   const HT = root.HiveTool, UI = HT.ui;
 
   const CARDS = [
-    ['check', 'Row check', 'Columns 2 to 10', (n) => `Type or paste what you wrote for one ${n.one}. Every mistake is underlined where it is, and format slips fix in one click.`],
+    ['steps', 'Step by step', 'The whole task', (n) => `One step at a time: each ${n.one}, the rubric, then the ranking or the SxS. Every step says pass or fail, why, and what to fix.`],
+    ['check', 'Paste to check', 'Columns 2 to 10', (n) => `Type or paste what you wrote for one ${n.one}. Every mistake is underlined where it is, and format slips fix in one click.`],
     ['issues', 'Issues builder', 'Columns 2 to 5', () => 'Pick the satisfaction, search the exact L3 tags in your own words, and write what went wrong. The columns come out perfectly formatted.'],
     ['rubric', 'Rubric builder', 'Columns 6 and 7', () => 'Yes, No or N/R per criterion, with turns and flags, numbered the same way in both columns.'],
     ['fit', 'Country fit builder', 'Columns 8 to 10', () => 'The 3-point rating and [Category]: Comment lines, with the N/A rules applied for you.'],
@@ -39,7 +40,7 @@
         <div class="hero-art">${UI.logo('')}</div>
         <h1>Build every column.<br><em>Lint every row.</em></h1>
         <p>Hive Tool is the contributor's toolkit for <b>Beehive</b> and <b>Beekeeper</b>. The builders write each column in the exact format, and the linter catches what QC would send back, before you submit.</p>
-        <div class="row"><a class="btn pri" href="#/check">${UI.icon('check', 16)} Check a row</a><a class="btn" href="#/issues">${UI.icon('issues', 16)} Start rating</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button><a class="btn ghost" href="${activeHub.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 15)} Open ${UI.esc(activeHub.name)}</a></div>
+        <div class="row"><a class="btn pri" href="#/steps">${UI.icon('steps', 16)} Start step by step</a><a class="btn" href="#/check">${UI.icon('paste', 16)} Paste to check</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button><a class="btn ghost" href="${activeHub.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 15)} Open ${UI.esc(activeHub.name)}</a></div>
       </section>
 
       <div style="margin-top:18px">
@@ -47,6 +48,7 @@
           <div class="card-h"><h2>${UI.icon('play', 18)} How to use Hive Tool</h2><span class="chip amber">Walkthrough video</span></div>
           <p class="hint" style="margin:6px 0 12px">Watch how to use Hive Tool for ${UI.esc(P.name)} — build every column in the exact format, lint your row, and catch QC send-backs before submitting.</p>
           <video controls preload="metadata" playsinline style="width:100%;max-height:480px;border-radius:12px;background:#000;display:block">
+            <source src="https://jp-999.github.io/hive-tool/assets/hive-tool-walkthrough.mp4" type="video/mp4">
             <source src="assets/hive-tool-walkthrough.mp4" type="video/mp4">
           </video>
         </section>
@@ -80,7 +82,7 @@
         <li><a href="#/fit">${UI.icon('fit', 18)} Country fit</a><p>For each ${n.one}: the rating and the comments (Columns 8 to 10).</p></li>
         <li><a href="#/rubric">${UI.icon('rubric', 18)} Rubric</a><p>After all ${n.many} are rated: score the criteria (Columns 6 and 7).</p></li>
         <li><a href="#/ranking">${UI.icon('ranking', 18)} Ranking</a><p>${P.taskTypes ? 'Comparison tasks: ' : ''}rank by satisfaction and justify it.</p></li>
-        <li><a href="#/check">${UI.icon('check', 18)} Row check</a><p>Paste what you wrote and fix what it finds.</p></li>
+        <li><a href="#/check">${UI.icon('check', 18)} Paste to check</a><p>Paste what you wrote and fix what it finds.</p></li>
       </ol>
 
       <h2 class="sec-h">Tools</h2>

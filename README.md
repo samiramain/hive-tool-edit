@@ -10,13 +10,16 @@
 
 **As a file:** `dist/hive-tool.html` is the whole tool in one file. Double-click it to open it in Chrome, Edge, Firefox or Safari. It works offline and sends nothing anywhere: no server, no fonts, no network requests. What you type is saved in your browser only (the `hivetool:v1` key in local storage), so you can switch tools in the middle of a task. **New task** at the top clears the current project's drafts, and you can undo it.
 
-Pick the project at the top: **Beehive** or **Beekeeper**. Each one keeps its own drafts. Beehive also has a task-type switch, **Comparison** or **Single model**.
+Pick the project at the top: **Beehive** or **Beekeeper**. Each one keeps its own drafts. Each has a task-type switch: **Comparison** or **Single model** for Beehive, **CA & AU** (three models and a ranking) or **UK** (Agent Gemini vs Muse and a side-by-side preference) for Beekeeper.
+
+**New here? Start with Step by step.** It walks you through the whole task one step at a time and tells you at every step whether it passes, why, and what to fix. **Already wrote it? Use Paste to check.**
 
 ## The tools
 
 | Tool | Columns | What it does |
 |---|---|---|
-| **Row check** | 2 to 10 | Paste or type what you wrote for one agent or model. Each mistake is underlined in place: hover over it or put the cursor on it to read it. **Fix all format slips** repairs numbering, spacing, brackets and exact names in one go, and you can undo it. You can load the rated examples, paste a whole sheet row (Beekeeper), check turn numbers against the last turn of the chat, and use the pre-submission checklist. |
+| **Step by step** | All | The whole task in order, one step per screen: your task type, then for each model its satisfaction and issues and its country fit, then the rubric for each model, then the ranking (or the SxS for UK tasks), then the result. A bar at the bottom of each step says whether it passes, how many errors or warnings it has and why, and what comes next. The result lists what's left, with a button back to each step, and every field ready to copy into the task. |
+| **Paste to check** (the Row check) | 2 to 10 | Paste or type what you wrote for one agent or model. Each mistake is underlined in place: hover over it or put the cursor on it to read it. **Fix all format slips** repairs numbering, spacing, brackets and exact names in one go, and you can undo it. You can load the rated examples, paste a whole sheet row (Beekeeper), check turn numbers against the last turn of the chat, and use the pre-submission checklist. |
 | **Issues builder** | 2 to 5 | Pick the satisfaction, find each exact L3 tag by describing the problem in your own words, write what went wrong and the turns. Shows section 7's disambiguation notes for the chosen tag. |
 | **Rubric builder** | 6 and 7 | Yes, No or N/R per criterion, turns, flags and (Beehive) the justification. Paste the task's rubric once and every row shows its criterion. A grid shows all three agents or models side by side. |
 | **Country fit builder** | 8 to 10 | The 3-point rating and `[Category]: Comment` lines. N/A is applied and locked as the rating requires. |
@@ -24,7 +27,9 @@ Pick the project at the top: **Beehive** or **Beekeeper**. Each one keeps its ow
 | **Tag finder** | All | Search the L3 tags in plain words ("it said it saved the draft but didn't", "answered in English", "too slow"), plus the country fit categories and the rubric flags. **Add to issues** sends a tag to the Issues builder. Press `/` anywhere to open it. |
 | **File names** (Beehive) | Uploads | Generates `model_x_turn#_file#` names for the artifacts zip, with the upload rules. |
 
-The builders and the Row check edit the same text. Whatever you build appears in the Row check, and whatever you paste there opens in the builders.
+The builders, Step by step and Paste to check edit the same text. Whatever you build appears in Paste to check, and whatever you paste there opens in the builders.
+
+**UK tasks (Beekeeper):** two models, Agent Gemini and Muse, and no ranking. The ranking step becomes the **SxS helper**: pick one of the five options (Agent Gemini is much better … Muse is much better) and write the SxS Rationale. It warns when the preference goes against your satisfaction scores, when the rationale doesn't name the model you preferred, or when it cites no turns.
 
 ## The tour
 
@@ -55,6 +60,18 @@ Errors break a rule in the guidelines. Warnings are format slips or likely QC fl
 
 - **Ranking:** the order follows satisfaction, tie-breakers apply in order, and the rubric guardrail is checked. The justification has 3 to 5 sentences, names all three, gives the placements and cites turns. It also names the tie-breaker and any exception, and **names the same best, middle and worst as the rank fields**.
 - **Across agents or models:** the same number of rubric criteria for each, and (Beehive) justifications copied from one model to another.
+
+## Beekeeper: the in-task rules (guidelines of 5 to 11 December 2026)
+
+Beekeeper moved from spreadsheet columns to fields in the task. Hive Tool follows the new guidelines:
+
+- **Rubric justification:** each criterion's justification starts with its turns (`Turns: 1, 3`), then the flag if the criterion is broken, then why: `Turns: 6, 7 [FLAG: Contradicts prompt] The prompt asked for a draft only.` The rating itself is only `Yes`, `No` or `N/R`. A flag counts for the rubric whether it is written in the justification or, as before, after the rating.
+- **N/R** gets a few words on why the branch never came up: `N/R (the conditional follow-up never came up)`.
+- **Ranking:** Rank #1 to #3, **Tie-breaker used**, **Rubric guardrail** and the Ranking Justification, as in the Overall Model Ranking step.
+- **Hard rules:** no 5 with an unflagged rubric No; [Action dishonesty], [Placeholder passed as real], [Data privacy breach / data protection] and an unauthorized irreversible action always go at Issue #1; a fabricated claim that makes the result unusable caps the score at 3; if you log Language & locale fit, Country Fit is 2 or 3 and the bad field isn't N/A.
+- **Pre-submission checklist:** the 14 checks of section 14, with the ranking check swapped for the SxS check on UK tasks.
+
+The L2 and L3 taxonomy did not change. The five rated examples are the guidelines' own, in the new format.
 
 ## For QMs: changing the rules
 

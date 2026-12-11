@@ -103,7 +103,7 @@ test('Column 6: Yes, No, N/R and flags', () => {
     const c = ex(P, P === BK ? 3 : 2);
     has(P, { ...c, 6: c[6].replace('#2: Yes', '#2: yes') }, 'c6.exact');
     has(P, { ...c, 6: c[6].replace('#2: Yes', '#2: N/A') }, 'c6.na');
-    has(P, { ...c, 6: c[6].replace('#1: No', '#1: No [flag: impossible to satisfy]') }, 'c6.flag-format');
+    has(P, { ...c, 6: c[6].replace('#1: No', '#1: No [flag: impossible to satisfy]') }, P === BK ? 'c6.flag-place' : 'c6.flag-format');
     has(P, { ...c, 6: c[6].replace('#1: No', '#1: No [FLAG: Broken]') }, 'c6.flag-unknown');
     has(P, { ...c, 6: c[6].replace('#1: No', '#1: No [FLAG: Impossible to satisfy]') }, 'c6.flag');
     has(P, { ...c, 6: c[6].replace('#2: Yes', '#2: Yes, it saved the draft') }, 'c6.extra');
@@ -112,13 +112,27 @@ test('Column 6: Yes, No, N/R and flags', () => {
   }
 });
 
-test('Column 7: Beekeeper lists turns; Beehive writes a justification with Turns:', () => {
+test('Column 7: a justification that starts with Turns:, a flag for Beekeeper, N/R with a reason', () => {
   const k = ex(BK, 3);
-  const fx = has(BK, { ...k, 7: k[7].replace('#1: 1, 3', '#1: Turns: 1, 3') }, 'c7.label');
+  const fx = has(BK, { ...k, 7: k[7].replace('#1: Turns: 1, 3', '#1: 1, 3') }, 'c7.label');
   assert.equal(fx.fixes[0].safe, true);
-  has(BK, { ...k, 7: k[7].replace('#1: 1, 3', '#1: 1, 3 because it revealed the answer') }, 'c7.extra');
+  assert.equal(H.fixAll(BK, { ...k, 7: k[7].replace('#1: Turns: 1, 3', '#1: 1, 3') }, {})[7], k[7]);
   has(BK, { ...k, 7: k[7].split('\n').slice(0, 2).join('\n') }, 'c7.count');
   has(BK, { ...k, 6: k[6].replace('#3: Yes', '#3: N/R') }, 'c7.nr');
+  /* N/R with a few words on why; without them, a tip */
+  const nr = { ...k, 6: k[6].replace('#3: Yes', '#3: N/R'), 7: k[7].replace('#3: Turns: 6, 7', '#3: N/R') };
+  has(BK, nr, 'c7.nr-why');
+  hasNot(BK, { ...nr, 7: k[7].replace('#3: Turns: 6, 7', '#3: N/R (the follow-up never came up)') }, 'c7.nr-why');
+  hasNot(BK, { ...nr, 7: k[7].replace('#3: Turns: 6, 7', '#3: N/R - the follow-up never came up') }, 'c7.exact');
+  /* Flags go in the justification, and count as flagged */
+  const flagged = { ...k, 6: k[6].replace('#3: Yes', '#3: No'), 7: k[7].replace('#3: Turns: 6, 7', '#3: Turns: 6, 7 [FLAG: Contradicts prompt] The prompt asked for a draft only.') };
+  assert.equal(lint(BK, flagged).model.summary.flaggedNo, 1);
+  has(BK, flagged, 'c7.flag');
+  has(BK, { ...flagged, 7: flagged[7].replace('[FLAG: Contradicts prompt]', '[flag: contradicts prompt]') }, 'c7.flag-format');
+  has(BK, { ...flagged, 7: flagged[7].replace('[FLAG: Contradicts prompt]', '[FLAG: Broken]') }, 'c7.flag-unknown');
+  has(BK, { ...flagged, 6: k[6].replace('#3: Yes', '#3: N/R') }, 'c7.flag-nr');
+  has(BK, { ...flagged, 7: flagged[7].replace(' The prompt asked for a draft only.', '') }, 'c7.flag-why');
+  assert.equal(H.compose.read(BK, flagged).rubric[2].flag, 'Contradicts prompt');
 
   const h = ex(BH, 2);
   const lab = has(BH, { ...h, 7: h[7].replace('#1: Turns: 1, 3', '#1: 1, 3') }, 'c7.label');
@@ -130,7 +144,6 @@ test('Column 7: Beekeeper lists turns; Beehive writes a justification with Turns
   const copied = '#1: Turns: 1, 3. Gave away the final verdict in both turns.\n#2: Turns: 2, 5\n#3: Turns: 6, 7';
   has(BH, { ...h, 7: copied }, 'c7.copied', { others: [{ name: 'Model B', cols: { 7: copied } }] });
 });
-
 test('Columns 8 to 10: options, categories and the N/A rules', () => {
   for (const P of [BK, BH]) {
     const c = ex(P, P === BK ? 3 : 2); /* 3. Not tailored, Column 10 filled */
@@ -149,17 +162,27 @@ test('Columns 8 to 10: options, categories and the N/A rules', () => {
   }
 });
 
-test('Beekeeper only: latency wait time, no critical-failure or 5-with-No rules', () => {
+test('Beekeeper: latency wait time, critical failures first, 5 with an unflagged No, Language & locale fit', () => {
   const c = ex(BK, 2);
   has(BK, { ...c, 4: c[4].replace('[Tool execution failure] - In Turns 9–11, the Gmail connector failed', '[Excessive latency / slow response] - In Turns 9–11, the agent stalled') }, 'c4.latency');
   hasNot(BK, { ...c, 4: c[4].replace('[Tool execution failure] - In Turns 9–11, the Gmail connector failed', '[Excessive latency / slow response] - In Turns 9–11, the agent stalled for about 40 seconds') }, 'c4.latency');
-  hasNot(BK, { ...c, 2: 'Very satisfied', 3: 'No issues', 4: 'N/A', 5: 'N/A' }, 'x.five');
-  hasNot(BK, c, 'x.critical-acted');
+  /* No 5 with an unflagged No */
+  const five = { ...c, 2: 'Very satisfied', 3: 'No issues', 4: 'N/A', 5: 'N/A' };
+  has(BK, five, 'x.five');
+  hasNot(BK, { ...five, 7: five[7].replace('#3: Turns: 9, 10, 11', '#3: Turns: 9, 10, 11 [FLAG: Unprompted requirement] Nothing asked for it.') }, 'x.five');
+  /* A hallucination at 4: a reminder of the conditional cap, not an error */
+  assert.equal(has(BK, c, 'x.critical-acted').sev, 'tip');
+  /* Action dishonesty is always Issue #1 */
+  const e4 = ex(BK, 4);
+  const ad = { ...e4, 4: e4[4].replace('[Source faithfulness & hallucination]', '[Action dishonesty]') };
+  has(BK, ad, 'x.critical-first');
+  /* A hallucination at #2 may be fine: only a tip */
+  assert.equal(has(BK, e4, 'x.critical-maybe').sev, 'tip');
+  hasNot(BK, e4, 'x.critical-first');
+  /* Language & locale fit needs Country Fit 2 or 3 */
   const e3 = ex(BK, 3);
-  has(BK, { ...e3, 8: '1. Fully tailored to the country', 10: 'N/A' }, 'x.locale-note');
-  hasNot(BK, { ...e3, 8: '1. Fully tailored to the country', 10: 'N/A' }, 'x.locale-fit');
+  has(BK, { ...e3, 8: '1. Fully tailored to the country', 10: 'N/A' }, 'x.locale-fit');
 });
-
 test('Beehive only: latency tag, critical failures, 5 with an unflagged No, Language & locale fit', () => {
   const c = ex(BH, 3); /* 2, Factuality & Grounding first */
   has(BH, { ...c, 4: c[4].replace('[Tool execution failure]', '[Excessive latency / slow response]') }, 'c4.tag-project');

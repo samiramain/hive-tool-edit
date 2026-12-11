@@ -16,7 +16,7 @@
   function blankTask(P, keep) {
     const ents = {};
     P.entities.forEach((e) => { ents[e.name] = { cols: {}, lastTurn: '' }; });
-    return { type: keep && keep.type ? keep.type : (P.taskTypes ? P.taskTypes[0].id : null), ent: keep && keep.ent ? keep.ent : P.entities[0].name, ents, criteria: 0, rubricText: '', pairs: {}, just: '', guardrail: '', checks: {} };
+    return { type: keep && keep.type ? keep.type : (P.taskTypes ? P.taskTypes[0].id : null), ent: keep && keep.ent ? keep.ent : P.entities[0].name, ents, criteria: 0, rubricText: '', pairs: {}, just: '', guardrail: '', sxsPick: '', sxsWhy: '', checks: {}, step: 0 };
   }
   function read() { try { return JSON.parse(root.localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   const S = read();
@@ -30,6 +30,8 @@
     const P = HT.projects[id], cur = S.p[id] || {};
     const t = Object.assign(blankTask(P), cur);
     P.entities.forEach((e) => { t.ents[e.name] = Object.assign({ cols: {}, lastTurn: '' }, (cur.ents || {})[e.name] || {}); });
+    /* A project that gained task types keeps working: pick the first type for drafts saved before. */
+    if (P.taskTypes && !P.taskTypes.some((x) => x.id === t.type)) t.type = P.taskTypes[0].id;
     S.p[id] = t;
   });
   app.state = S;
@@ -52,6 +54,8 @@
   app.entity = (name) => app.P.entities.filter((e) => e.name === name)[0];
   app.cols = (name) => app.ps.ents[name || app.ent()].cols;
   app.hasRanking = () => app.P.hasRanking(app.ps.type);
+  /* UK Beekeeper tasks: a side-by-side preference instead of the ranking. */
+  app.isSxs = () => { const t = app.P.taskType(app.ps.type); return !!(t && t.sxs); };
   app.noun = () => app.P.noun;
   let version = 0; const cache = {};
   const bust = () => { version++; };
@@ -100,6 +104,10 @@
   });
   app.ranking = () => HT.ranking.compute(app.P, app.rows(), app.ps.pairs);
   app.rankingProblems = () => {
+    if (app.isSxs()) {
+      const rows = app.rows();
+      return { r: { missing: rows.filter((x) => !x.sat).map((x) => x.name), sxs: true }, problems: HT.ranking.lintSxs(app.P, rows, app.ps.sxsPick || '', app.ps.sxsWhy || '') };
+    }
     const r = app.ranking();
     if (r.missing.length) return { r, problems: [] };
     const g = r.inversions && r.inversions.length ? app.ps.guardrail : (app.P.ranking.guardrailField ? app.P.ranking.guardrailField.none : '');
@@ -176,8 +184,8 @@
         ${P.taskTypes ? `<div class="seg sm top-type" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${t.id === app.ps.type}" title="${UI.esc(t.note)}">${UI.esc(t.name)}</button>`).join('')}</div>` : `<span class="hint tagline hide-sm">${UI.esc(P.tagline)}</span>`}
       </div>
       <div class="top-end">
-        <a class="btn ghost hide-sm" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
-        <a class="btn ghost hide-sm" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
+        <a class="btn ghost hide-sm hide-md" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
+        <a class="btn ghost hide-sm hide-md" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
         <button class="btn hide-sm" type="button" data-new title="Clear every draft of this ${UI.esc(P.name)} task">${UI.icon('fresh', 16)} New task</button>
         <button class="ibtn hide-sm" type="button" data-tour aria-label="Take the tour" title="Take the tour">${UI.icon('help', 19)}</button>
         <button class="ibtn hide-sm" type="button" data-theme-btn aria-label="Theme: ${S.theme}. Change the theme" title="Theme: ${S.theme}">${UI.icon(themeIcon, 19)}</button>
@@ -215,8 +223,9 @@
       const a = rail.querySelector(`[data-tool="${t.id}"] .dot`); if (!a) return;
       let st;
       if (t.id === 'ranking') {
-        if (!app.hasRanking()) st = 'empty';
-        else { const { r, problems } = app.rankingProblems(); st = r.missing.length ? 'empty' : problems.some((p) => p.sev === 'error') ? 'error' : problems.some((p) => p.sev === 'warn') ? 'warn' : 'ok'; }
+        if (!app.hasRanking() && !app.isSxs()) st = 'empty';
+        else if (app.isSxs() && !app.ps.sxsPick && !String(app.ps.sxsWhy || '').trim()) st = 'empty';
+        else { const { r, problems } = app.rankingProblems(); st = r.missing.length && !r.sxs ? 'empty' : problems.some((p) => p.sev === 'error') ? 'error' : problems.some((p) => p.sev === 'warn') ? 'warn' : 'ok'; }
       } else st = app.status(app.ent(), t.cols);
       a.className = 'dot ' + st;
       a.title = { empty: 'Not started', part: 'In progress', error: 'Has errors', warn: 'Has warnings', ok: 'Looks right' }[st];

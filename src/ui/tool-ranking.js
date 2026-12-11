@@ -3,10 +3,72 @@
   'use strict';
   const HT = root.HiveTool, U = HT.util, UI = HT.ui;
 
+  /* UK tasks: the side-by-side preference (one of five) and the SxS Rationale. */
+  function renderSxs(host, app, tool) {
+    const P = app.P, ps = app.ps, names = app.entNames(), esc = UI.esc;
+    host.innerHTML = `${app.head(Object.assign({}, tool, { title: 'SxS helper' }), `UK tasks compare <b>${esc(names[0])}</b> and <b>${esc(names[1])}</b>. Pick one of the five options, then write the SxS Rationale: which model you preferred and why, with the issues and the turns where the difference showed.`)}
+      <div class="split">
+        <div>
+          <section class="card" id="rk-res">
+            <div class="card-h"><h2>What you recorded</h2></div>
+            <div id="sx-rows"></div>
+          </section>
+          <section class="card" style="margin-top:16px">
+            <div class="card-h"><h2>SxS Preference</h2></div>
+            <div class="pick5 sxs" role="group" aria-label="SxS Preference">${P.sxs.options.map((o) => `<button type="button" class="opt" data-pick="${esc(o)}" aria-pressed="${ps.sxsPick === o}"><b>${esc(o)}</b></button>`).join('')}</div>
+            <p class="hint" id="sx-hint" style="margin:12px 0 0"></p>
+          </section>
+          <section class="card" style="margin-top:16px" id="sx-j"><div class="card-h"><h2>SxS Rationale</h2><span class="hint">Which one, and why, with the turns</span></div></section>
+        </div>
+        <aside class="side" aria-label="SxS fields and problems">
+          <section class="card" id="sx-out"></section>
+          <section class="card" id="sx-probs"></section>
+        </aside>
+      </div>`;
+    const rowsBox = host.querySelector('#sx-rows'), hint = host.querySelector('#sx-hint'), out = host.querySelector('#sx-out'), probsBox = host.querySelector('#sx-probs');
+    const ed = UI.editor({ col: 'Y', label: 'Your rationale', value: ps.sxsWhy || '', rows: 4, placeholder: `${names[0]} is somewhat better: … (T2, T4). ${names[1]} …`, onInput: (v) => { ps.sxsWhy = v; app.save(); paint(); }, onFix: () => {} });
+    host.querySelector('#sx-j').appendChild(ed.el);
+    function paintRows() {
+      const rows = app.rows();
+      rowsBox.innerHTML = `<div style="overflow-x:auto"><table class="rk-table"><thead><tr><th scope="col">Model</th><th scope="col">Overall satisfaction</th><th scope="col">Rubric Yes</th></tr></thead><tbody>${rows.map((r) => {
+        const e = app.entity(r.name);
+        return `<tr><td><span class="rk-name"><span class="eav ${e.tone}">${esc(e.short.charAt(0))}</span>${esc(r.name)}</span></td>
+          <td><select class="in sm" data-sat="${esc(r.name)}" aria-label="Overall satisfaction of ${esc(r.name)}"><option value="">Not rated</option>${P.sat.map((x) => `<option value="${x.score}"${r.sat === x.score ? ' selected' : ''}>${x.score} · ${esc(x.name)}</option>`).join('')}</select></td>
+          <td>${r.total ? `<b>${r.yes}</b>/${r.total}` : '<a href="#/rubric" class="small">Not scored</a>'}</td></tr>`;
+      }).join('')}</tbody></table></div><p class="hint" style="margin:10px 0 0">Changing a score here changes that model’s Overall Satisfaction.</p>`;
+    }
+    function paint() {
+      const rows = app.rows(), a = rows[0], b = rows[1];
+      hint.textContent = !a.sat || !b.sat ? 'Rate both models first: the preference follows your Overall Satisfaction and the rubric.'
+        : a.sat > b.sat ? `Your scores favour ${a.name} (${a.sat} vs ${b.sat}).` : b.sat > a.sat ? `Your scores favour ${b.name} (${b.sat} vs ${a.sat}).`
+          : 'Same score: let the rubric and the issues decide, not length or run order.';
+      const problems = app.rankingProblems().problems;
+      ed.paint(problems.filter((x) => x.col === 'Y'), problems);
+      UI.$$('[data-pick]', host).forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-pick') === ps.sxsPick)));
+      out.innerHTML = `<div class="card-h"><h2>SxS fields</h2></div>${UI.out('SxS Preference', ps.sxsPick || '', 'Pick one of the five')}${UI.out('SxS Rationale', ps.sxsWhy || '', 'Write the rationale')}`;
+      probsBox.innerHTML = `<div class="probs-h"><h2>To fix</h2></div><div style="margin-top:10px">${problems.length ? UI.problemList(problems, { where: HT.ui.where }) : '<p class="empty-ok">The SxS looks right.</p>'}</div>`;
+      app.paintDots(); app.emit('rank');
+    }
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      ps.sxsPick = b.getAttribute('data-pick'); app.save(); paint();
+    });
+    host.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-sat]'); if (!sel) return;
+      const sat = app.P.satByScore(sel.value);
+      app.setCols({ 2: sat ? sat.name : '' }, sel.getAttribute('data-sat'));
+      paintRows(); paint();
+    });
+    paintRows(); paint();
+    const off = app.on('cols', () => { paintRows(); paint(); });
+    return () => off();
+  }
+
   HT.tool({
-    id: 'ranking', title: 'Ranking helper', short: 'Ranking', sub: 'The ranking step', icon: 'ranking', group: 'build', cols: null,
+    id: 'ranking', title: 'Ranking helper', short: 'Ranking', sub: (app) => app.isSxs() ? 'Side by side (SxS)' : 'The ranking step', icon: 'ranking', group: 'build', cols: null,
     render(host, app) {
       const P = app.P, ps = app.ps, noun = P.noun, R = HT.ranking;
+      if (app.isSxs()) return renderSxs(host, app, this);
       if (!app.hasRanking()) {
         host.innerHTML = `${app.head(this, '')}<section class="card"><h2>No ranking step for single-model tasks</h2><p class="muted" style="margin:0">You rate one model only, so there is nothing to rank. Switch the task type to Comparison at the top for three-model tasks.</p></section>`;
         return;
@@ -107,7 +169,7 @@
           jBox.querySelector('#rk-count').textContent = ps.just.trim() ? U.plural(sents, 'sentence') + ' · 3 to 5' : '3 to 5 sentences';
         }
         probsBox.innerHTML = `<div class="probs-h"><h2>To fix</h2></div><div style="margin-top:10px">${r.missing.length ? '<p class="empty-ok">Rate every ' + UI.esc(noun.one) + ' to check the ranking.</p>' : problems.length ? UI.problemList(problems, { where: HT.ui.where }) : '<p class="empty-ok">The ranking step looks right.</p>'}</div>`;
-        app.paintDots();
+        app.paintDots(); app.emit('rank');
       }
 
       jBox.innerHTML = `<div class="card-h"><h2>Ranking Justification</h2><span class="hint" id="rk-count"></span></div>

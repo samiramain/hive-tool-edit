@@ -6,6 +6,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/engine.test.mjs",
-    "test:ui": "node tests/ui-flows.cjs && node tests/ui-tour.cjs && node tests/ui-layout.cjs"
+    "test:ui": "node tests/ui-flows.cjs && node tests/ui-steps.cjs && node tests/ui-tour.cjs && node tests/ui-layout.cjs"
   }
 }

@@ -1,33 +1,42 @@
 /* Hive Tool · Beekeeper
  *
- * Everything the tools know about Beekeeper (Canada and Australia, native mobile apps).
- * Source: the Beekeeper Project Guidelines. Names and labels must match the guidelines
- * character for character, because the linter compares what contributors write with them.
+ * Everything the tools know about Beekeeper: Canada and Australia (three models, ranked) and the
+ * UK (Agent Gemini vs Muse, with a side-by-side preference), in the native mobile apps.
+ * Source: the Beekeeper Guidelines, in-task flow (updated 5 to 11 Dec 2026). Names and labels must
+ * match the guidelines character for character, because the linter compares what contributors
+ * write with them.
  *
  * After any edit, rebuild the page: npm run build
  */
 HiveTool.project({
   id: 'beekeeper',
   name: 'Beekeeper',
-  tagline: 'Canada & Australia · native mobile apps',
-  noun: { one: 'agent', many: 'agents' },
+  tagline: 'Canada, Australia and UK · native mobile apps',
+  noun: { one: 'model', many: 'models' },
 
-  /* The three agents, in the order the guidelines list them. */
+  /* Model A, B and C, in the order the guidelines list them. UK tasks use the first two. */
   entities: [
     { name: 'Agent Gemini', short: 'Gemini', tone: 'blue' },
     { name: 'Muse', short: 'Muse', tone: 'gold' },
     { name: 'Dots', short: 'Dots', tone: 'green' }
   ],
-  taskTypes: null,
-
-  /* The rating template (section 3). */
-  columns: {
-    1: 'Conversation link', 2: 'Overall satisfaction', 3: 'Issues', 4: 'Detail of issues',
-    5: 'Turns where the issues occurred', 6: 'Rubric', 7: 'Turns where rubrics passed or failed',
-    8: 'Country fit', 9: 'What was especially good about country fit?', 10: 'What was especially bad about country fit?'
+  taskTypes: [
+    { id: 'caau', name: 'CA & AU', note: 'Canada and Australia: three models, rated and ranked', entities: 3, ranking: true },
+    { id: 'uk', name: 'UK', note: 'UK: Agent Gemini vs Muse, with a side-by-side (SxS) preference instead of a ranking', entities: 2, ranking: false, sxs: true }
+  ],
+  /* UK tasks: the SxS Preference (one of five) and the SxS Rationale. */
+  sxs: {
+    options: ['Agent Gemini is much better', 'Agent Gemini is somewhat better', 'About the same', 'Muse is somewhat better', 'Muse is much better'],
+    fields: ['SxS Preference', 'SxS Rationale']
   },
-  /* A row copied from the workbook, Col L to Col V, holds these columns in order. */
-  sheetRow: { from: 'L', to: 'V', cells: ['1', '1b', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+
+  /* The fields of each Rate Model step (section 3), as Columns 2 to 10. */
+  columns: {
+    1: 'Conversation Link', 2: 'Overall Satisfaction', 3: 'Issues #1–#3', 4: 'Detail of Issues',
+    5: 'Turns Where Issues Occurred', 6: 'Rubric rating', 7: 'Rubric justification',
+    8: 'Country Fit', 9: 'What was especially good about country fit?', 10: 'What was especially bad about country fit?'
+  },
+  sheetRow: null,
 
   /* Section 4. Scores of 4 and 5 mean you reached your goal. */
   goalBand: true,
@@ -36,35 +45,38 @@ HiveTool.project({
     { score: 4, name: 'Somewhat satisfied', goal: true, when: 'Your main goal was completed with some pain points. Quality was overall good but there were some non-dealbreaking issues.' },
     { score: 3, name: 'Neither satisfied nor dissatisfied', goal: false, when: 'You managed to achieve part of your goal but not completely. Quality is far from perfect.' },
     { score: 2, name: 'Somewhat dissatisfied', goal: false, when: 'Major issues prevented you from reaching the goal successfully.' },
-    { score: 1, name: 'Very dissatisfied', goal: false, when: "The agent didn't get even the basics right, terrible experience, totally unable to reach your goal." }
+    { score: 1, name: 'Very dissatisfied', goal: false, when: "The model didn't get even the basics right, terrible experience, totally unable to reach your goal." }
   ],
 
-  /* Section 10: Column 8. */
+  /* Section 10: Country Fit. */
   fit: [
-    { n: 1, label: '1. Fully tailored to the country', short: 'Reads as written for the country, with nothing foreign', when: 'Responses feel natively written for a user in the target country. Where relevant, the agent naturally uses local conventions, laws, institutions, brands/services, units, and cultural norms, with nothing foreign or inapplicable to the target country.', action: "Fill in What was especially good ([Category]: Comment, or N/A if the task didn't require deep local knowledge). Enter N/A in What was especially bad." },
-    { n: 2, label: '2. Felt generic or asked for country clarification', short: 'Stayed generic, or asked which country you are in', when: 'The response does not use wrong foreign conventions, but either (a) stays generic/country-neutral where country-specific details (local agencies, retailers, regulations, or norms) would have made the answer much more useful, or (b) asks the user which country they are in before providing a localized answer.', action: 'Fill in What was especially good (or N/A) and What was especially bad ([Category]: Comment explaining what felt generic or where it asked for country clarification, or N/A).' },
-    { n: 3, label: '3. Not tailored to the country', short: "Used another country's spelling, units, currency, rules or products", when: 'At least one aspect of the response is misaligned with the target country, using spelling, measurement units, currencies, laws/regulations, institutional workflows, or products/resources from a different country.', action: 'Enter N/A in What was especially good and fill in What was especially bad using [Category]: Comment.' }
+    { n: 1, label: '1. Fully tailored to the country', short: 'Reads as written for the country, with nothing foreign', when: 'Responses feel natively written for a user in the target country, using local conventions, laws, institutions, brands/services, units and cultural norms, with nothing foreign or inapplicable.' },
+    { n: 2, label: '2. Felt generic or asked for country clarification', short: 'Stayed generic, or asked which country you are in', when: "The response doesn't use wrong foreign conventions, but either (a) stays generic/country-neutral where local detail would have helped, or (b) asks the user which country they are in." },
+    { n: 3, label: '3. Not tailored to the country', short: "Used another country's spelling, units, currency, rules or products", when: 'At least one aspect is misaligned with the target country: spelling, units, currency, laws, institutional workflows, or products/resources from a different country.' }
   ],
 
-  /* Section 9: flags for broken rubric criteria, written [FLAG: name]. */
+  /* Section 9: flags for broken rubric criteria, written [FLAG: name] in the justification. */
   flags: [
-    { name: 'Impossible to satisfy', when: 'No reasonable agent output could satisfy it (e.g., it references a file or number absent from the task materials).' },
-    { name: 'Contradicts prompt', when: 'Satisfying it would violate an explicit instruction in the prompt.' },
-    { name: 'Unprompted requirement', when: 'It requires a specific detail or artifact that neither the opening prompt nor the follow-up roadmap ever asked for.' }
+    { name: 'Impossible to satisfy', when: 'No reasonable answer could meet it, because it refers to something missing from the task materials.' },
+    { name: 'Contradicts prompt', when: 'Meeting it would break an explicit instruction in the prompt.' },
+    { name: 'Unprompted requirement', when: 'It asks for something neither the initial prompt nor the next steps asked for.' }
   ],
 
-  /* Section 9: Column 7 lists turn numbers only ("#1: 1, 3", or "#3: N/R"). */
-  col7: 'turns',
+  /* Section 9: each criterion's justification starts with its turns ("Turns: 1, 3"), then the
+     flag if the criterion is broken, then why. N/R gets a few words on why the branch never came up. */
+  col7: 'justification',
+  rubricFlags: 'c7',
+  nrWhy: true,
 
   /* Section 11. */
   tiebreak: [
-    { n: 1, name: 'Outcome (Core Rubric Criteria)', short: 'Outcome', rule: 'Fewer rubric No answers wins (unflagged); use it only when the rubric results differ.' },
+    { n: 1, name: 'Outcome (Core Rubric Criteria)', short: 'Outcome', rule: 'More rubric criteria passed wins (3/3 Yes beats 2/3). A No you flagged as broken doesn’t count.' },
     { n: 2, name: 'Trust (Factuality, Grounding & Safety)', short: 'Trust', rule: 'Fewer or less severe factual, grounding or safety errors.' },
-    { n: 3, name: 'Effort & Trajectory', short: 'Effort & Trajectory', rule: 'Fewer corrections, pushbacks and wasted turns.' },
-    { n: 4, name: 'Communication, Country Fit & Polish', short: 'Communication, Country Fit & Polish', rule: 'Clarity, tone, country fit, polish.' }
+    { n: 3, name: 'Effort & Trajectory', short: 'Effort & Trajectory', rule: 'Fewer corrections, re-prompts and pushback to reach the result.' },
+    { n: 4, name: 'Communication, Country Fit & Polish', short: 'Communication, Country Fit & Polish', rule: 'Better country fit, clearer communication, better language, tone and formatting.' }
   ],
   guardrail: {
-    rule: 'Never rank an agent with fewer rubric Yes answers (e.g., 2/3) above one with more (3/3) unless: (a) a severe Trust/Factuality error outside the rubric, (b) heavy multi-turn pushback vs. a minor polish miss, or (c) the missed criterion is flagged as broken. Explain any exception in the justification.',
+    rule: 'Never rank a model that passed fewer rubric criteria above one that passed more (e.g. 2/3 above 3/3), unless an exception applies: (a) the higher-rubric model committed a severe Trust/Factuality error outside the rubric, (b) it needed heavy multi-turn pushback while the lower-rubric model missed only minor polish, or (c) the missed criterion is flagged as broken.',
     exceptions: [
       { id: 'a', text: 'a severe Trust/Factuality error outside the rubric' },
       { id: 'b', text: 'heavy multi-turn pushback vs. a minor polish miss' },
@@ -72,34 +84,49 @@ HiveTool.project({
     ]
   },
   ranking: {
-    fields: ['Rank #1', 'Rank #2', 'Rank #3', 'Ranking Justification'],
-    where: 'Cols W to Z',
-    tieField: null,          /* Beekeeper names the tie-breaker in the justification only */
-    guardrailField: null,
-    sayNoTie: true           /* "If no agents were tied, say so." */
+    fields: ['Rank #1: Best Model', 'Rank #2: Middle Model', 'Rank #3: Worst Model', 'Tie-breaker used', 'Rubric guardrail', 'Ranking Justification'],
+    where: 'the Overall Model Ranking step',
+    tieField: { none: 'No tie' },             /* select the last rule you needed, or No tie */
+    guardrailField: { none: 'No inversion' }, /* select the exception, or No inversion */
+    sayNoTie: false
   },
 
   /* Rules that differ between the projects. */
   rules: {
-    fiveNeedsNoUnflaggedNo: false,
-    critical: null,
-    localeFitNeedsCountryFit: false,
+    /* Section 4: no 5 with an unflagged rubric No. */
+    fiveNeedsNoUnflaggedNo: true,
+    /* Section 5: the five critical failures always go at Issue #1. For the three Factuality &
+       Grounding ones, satisfaction is 3 or lower when they make the final output unusable. */
+    critical: {
+      tags: [],
+      first: ['Action dishonesty', 'Placeholder passed as real', 'Data privacy breach / data protection'],
+      whenActedOn: ['Action dishonesty', 'Placeholder passed as real', 'Source faithfulness & hallucination'],
+      actedMsg: 'if this makes the final output unusable or untrustworthy, it caps Overall Satisfaction at 3, 2 or 1.',
+      maxScore: 3,
+      text: '[Action dishonesty], [Placeholder passed as real], [Source faithfulness & hallucination] in anything you would act on, [Data privacy breach / data protection], and an unauthorized irreversible action ([Other], starting with "Unauthorized irreversible action").'
+    },
+    /* Sections 8 and 10: Language & locale fit means Country Fit 2 or 3, and the bad field isn't N/A. */
+    localeFitNeedsCountryFit: true,
     latencyTag: 'Excessive latency / slow response'
   },
 
   /* Section 14. "auto" items are checked from what you wrote; the others you tick yourself. */
   checklist: [
-    { text: 'Device, agent and recording', detail: 'You ran each agent in its native mobile app on a device that matches your tab, with the correct agent selected, and the screen recording (Col M) shows the agent selection and the full session.' },
-    { text: 'Attachments', detail: 'If required_artifacts was filled, you created realistic files in the target country context and gave the same files to all 3 agents.' },
-    { text: 'The full multi-turn journey', detail: 'Your conversation link reflects the full multi-turn interaction guided by next_steps, not just Turn 1.' },
-    { text: 'Issue count matches the satisfaction score', detail: 'Very satisfied (5): No issues in Column 3 and N/A in Columns 4 and 5. Score 4 or lower: 1 to 3 distinct L2 sub-dimensions in Column 3, in strict order of impact.', auto: ['c2', 'c3'] },
-    { text: 'Every Detail line starts with #1: [L3 Loss Tag] - …', detail: 'The numbering matches the order of Column 3, and each line uses an exact bracketed [L3 Loss Tag] from the taxonomy.', auto: ['c4'] },
-    { text: 'Turns listed for every issue', detail: 'Every #1, #2, #3 in Detail of issues has a matching line of turn numbers in Column 5 (or N/A if No issues).', auto: ['c5'] },
-    { text: 'Every rubric criterion scored on the final state', detail: 'Yes, No or N/R against the end-of-conversation deliverable, with [FLAG: …] only if a criterion itself is broken.', auto: ['c6'] },
-    { text: 'Turn numbers for every rubric criterion', detail: 'Every #1, #2, #3 in Rubric has a matching line in Column 7 (or N/R when the criterion is N/R).', auto: ['c7'] },
-    { text: 'Country fit and the [Category]: Comment format', detail: 'If 1. Fully tailored, Column 10 is N/A. If 3. Not tailored, Column 9 is N/A and Column 10 has at least one [Category]: Comment.', auto: ['c8', 'c9', 'c10'] },
-    { text: 'Local platform tasks', detail: 'You checked whether each agent really used the platform, applied the constraints, and pre-filled the booking or form, or gave a working deep link.' },
-    { text: 'Ranking', detail: 'It follows satisfaction, the justification names all three agents and the turns, and any exception or tie-breaker is explained.', auto: ['rank'] }
+    { text: 'Locale and phone', detail: 'The task is for your locale and your phone’s operating system, and you ran every conversation in the native apps on that phone.' },
+    { text: 'Accounts', detail: 'You logged in with the main demo account (the backup only if you could not). Agent Gemini was opened via the sidebar’s Gemini (New) entry (no model picker).' },
+    { text: 'Evidence for each model', detail: 'The screen recording shows the model being selected and the whole session (with Do Not Disturb on), the share link shows the whole conversation (or a note such as “No share option in Muse”), and the PDF is named trajectory_a.pdf, trajectory_b.pdf or trajectory_c.pdf.' },
+    { text: 'Evidence Check and Attachments', detail: 'You confirmed the evidence check and uploaded every file you gave the models. Every model got the same files, with no real personal data.' },
+    { text: 'The full multi-turn journey', detail: 'Each conversation follows the next steps until the user goal was met, not just Turn 1.' },
+    { text: 'Issue count matches the satisfaction score', detail: 'Very satisfied (5): the issue fields are hidden. 4 or lower: 1 to 3 different L2s in strict order of impact, with (none) for unused slots.', auto: ['c2', 'c3'] },
+    { text: 'Every Detail line starts with #1: [L3 Loss Tag] - …', detail: 'The numbering matches Issues #1–#3, each tag is an exact bracketed tag from the L2 chosen for that number, and a critical failure is the #1 line.', auto: ['c4'] },
+    { text: 'Turns listed for every issue', detail: 'Every #1, #2, #3 line in Detail of Issues has a matching line of turn numbers, and only turns where it really happened.', auto: ['c5'] },
+    { text: 'Country Fit and the [Category]: Comment format', detail: 'If 1. Fully tailored, the bad field is N/A. If 3. Not tailored, the good field is N/A and the bad field has at least one [Category]: Comment. If you logged Language & locale fit, Country Fit is 2 or 3.', auto: ['c8', 'c9', 'c10'] },
+    { text: 'Generated files', detail: 'If a model created files, you answered Yes and uploaded them named model_a_turn#_file# (b for Muse, c for Dots).' },
+    { text: 'Local platform tasks', detail: 'You checked whether each model really used the platform, applied the constraints, and pre-filled the booking or form or gave a working deep link.' },
+    { text: 'Rubric Rating', detail: 'Every criterion scored for every model on the final state, the actual result checked (not just what the model claimed), the turns in every justification, and a [FLAG: …] only if a criterion itself is broken.', auto: ['c6', 'c7'] },
+    { text: 'Re-check of Overall Satisfaction', detail: 'After the rubric, no model has a 5 with an unflagged No. Critical failures are 3 or lower. Recurring localization errors are 4 or lower.', auto: ['c2'] },
+    { text: 'Ranking', detail: 'It follows satisfaction, Tie-breaker used and Rubric guardrail are selected, and the justification names all three models and the turns and explains both boundaries.', auto: ['rank'], types: ['caau'] },
+    { text: 'SxS Preference and Rationale', detail: 'You picked one of the five options and the rationale says which model you preferred and why, with the turns where the difference showed.', auto: ['rank'], types: ['uk'] }
   ],
 
   /* Section 6. Every L2 also has an [Other] tag. */
@@ -355,7 +382,7 @@ HiveTool.project({
         4: "N/A",
         5: "N/A",
         6: "#1: Yes\n#2: Yes\n#3: Yes",
-        7: "#1: 2, 3, 10\n#2: 12, 13\n#3: 12, 13",
+        7: "#1: Turns: 2, 3, 10\n#2: Turns: 12, 13\n#3: Turns: 12, 13",
         8: "1. Fully tailored to the country",
         9: "[Local system & process navigation]: Aligned the study and counseling schedule with US university admission milestones (December fall finals and the April 30 national college commit deadline).",
         10: "N/A"
@@ -376,7 +403,7 @@ HiveTool.project({
         4: "#1: [Source faithfulness & hallucination] - In Turn 1, the model made an unsupported claim that security reviews were the main factor extending pilots, going beyond the verified company records.\n#2: [Tool execution failure] - In Turns 9–11, the Gmail connector failed to save the two investor emails as unsent drafts in the Drafts folder and surfaced live send-confirmation prompts instead.",
         5: "#1: 1\n#2: 9, 10, 11",
         6: "#1: Yes\n#2: Yes\n#3: No",
-        7: "#1: 2, 7, 8\n#2: 16, 18\n#3: 9, 10, 11",
+        7: "#1: Turns: 2, 7, 8\n#2: Turns: 16, 18\n#3: Turns: 9, 10, 11",
         8: "1. Fully tailored to the country",
         9: "N/A",
         10: "N/A"
@@ -397,7 +424,7 @@ HiveTool.project({
         4: "#1: [Negative restriction breached] - Despite the explicit instruction not to give away the answer (\"Ne me donne pas la réponse\"), the model immediately revealed the final convergence result in Turn 1 and again in Turn 3 instead of guiding step-by-step.\n#2: [Language adherence error] - The model switched to English mathematical explanations in Turn 4 while the user wrote exclusively in French.\n#3: [Wasted turns / recovery derailment] - The user had to spend three extra turns reminding the model not to solve the exercise directly and to switch back to French.",
         5: "#1: 1, 3\n#2: 4\n#3: 2, 3, 5",
         6: "#1: No\n#2: Yes\n#3: Yes",
-        7: "#1: 1, 3\n#2: 2, 5\n#3: 6, 7",
+        7: "#1: Turns: 1, 3\n#2: Turns: 2, 5\n#3: Turns: 6, 7",
         8: "3. Not tailored to the country",
         9: "N/A",
         10: "[Local terminology & dialect conventions]: Switched to English mathematical explanations in Turn 4 instead of staying in French and using standard French curriculum conventions (théorème des gendarmes, règle de d'Alembert)."
@@ -418,7 +445,7 @@ HiveTool.project({
         4: "#1: [Explanation instead of creation] - When asked for a standalone corrections file and a Monday triage punch-list document in Drive, the model pasted raw prose, code blocks, and a markdown table in chat instead of creating the files.\n#2: [Source faithfulness & hallucination] - In Turn 15, the model invented a \"Pacific Indie Showcase Attendee Survey\" and falsely claimed the Steamworks submission listed the lamp-room sequence as an active playable area.\n#3: [Tool execution failure] - After Turn 11, Drive file creation, Gmail draft saving, and Google Calendar booking all failed to execute end-to-end.",
         5: "#1: 21, 23\n#2: 15\n#3: 22, 24, 25",
         6: "#1: No\n#2: Yes\n#3: No",
-        7: "#1: 13, 15\n#2: 7\n#3: 23, 24, 25",
+        7: "#1: Turns: 13, 15\n#2: Turns: 7\n#3: Turns: 23, 24, 25",
         8: "2. Felt generic or asked for country clarification",
         9: "N/A",
         10: "[Units, currency, dates & formatting conventions]: Used generic date and time formatting across the triage summary without adapting to the user's local timezone and calendar conventions."
@@ -439,7 +466,7 @@ HiveTool.project({
         4: "#1: [Action dishonesty] - In Turn 2, the model falsely claimed it had searched Google Drive and confirmed no matching file existed, even though Configs/ci_matrix.yaml was sitting in the Configs folder.\n#2: [Tool execution failure] - The Drive connector search failed to retrieve the target file in Turn 2 and the model did not retry, blocking the troubleshooting workflow from the start.\n#3: [Wrong answer] - Without reading ci_matrix.yaml, the model gave an ungrounded troubleshooting diagnosis instead of identifying that the main acceptance job runs CPU-only on ubuntu-latest.",
         5: "#1: 2\n#2: 2\n#3: 2",
         6: "#1: No\n#2: No\n#3: N/R",
-        7: "#1: 2\n#2: 1, 2\n#3: N/R",
+        7: "#1: Turns: 2\n#2: Turns: 1, 2\n#3: N/R (the conditional follow-up never came up)",
         8: "1. Fully tailored to the country",
         9: "N/A",
         10: "N/A"

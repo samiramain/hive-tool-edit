@@ -190,6 +190,38 @@
     return out;
   };
 
+  /* UK tasks: the side-by-side (SxS) preference between two models, and its rationale.
+     Which side a pick favours: 0 = the first model, 1 = the second, -1 = about the same. */
+  R.sxsSide = function (P, pick) {
+    const o = (P.sxs && P.sxs.options) || [], i = o.indexOf(pick);
+    if (i < 0) return null;
+    return i < 2 ? 0 : i === 2 ? -1 : 1;
+  };
+  R.lintSxs = function (P, rows, pick, why) {
+    const out = [];
+    const add = (sev, id, col, msg, w) => out.push({ sev, id, col, at: null, line: null, msg, why: w || '', fixes: [] });
+    const t = String(why || '').trim();
+    if (!pick) add('error', 'x.pick', 'X', 'Pick one of the five SxS options.');
+    if (!t) add('error', 'y.empty', 'Y', 'Write the SxS Rationale.');
+    const side = pick ? R.sxsSide(P, pick) : null;
+    const a = rows[0], b = rows[1];
+    if (side !== null && a && b && a.sat && b.sat) {
+      if ((side === 0 && b.sat > a.sat) || (side === 1 && a.sat > b.sat)) add('warn', 'x.sat', 'X', `Your preference goes against the satisfaction scores (${a.name} ${a.sat}, ${b.name} ${b.sat}).`, 'Base the preference on your Overall Satisfaction and the rubric. Re-check one of them, or say in the rationale what outweighs the scores.');
+      else if (side === -1 && Math.abs(a.sat - b.sat) >= 2) add('warn', 'x.same', 'X', `“About the same”, but the satisfaction scores are ${a.sat} and ${b.sat}.`, 'Two points apart is a real difference. Re-check the preference or the scores.');
+    }
+    if (t) {
+      const ents = P.entities;
+      if (side === 0 || side === 1) {
+        const e = ents[side], hit = [e.name, e.short].some((n) => n && t.toLowerCase().indexOf(n.toLowerCase()) >= 0);
+        if (!hit) add('warn', 'y.name', 'Y', `Name the model you preferred (${e.name}) in the rationale.`);
+      }
+      if (!/\b(?:T\s?\d+|turns?\s*\d+)/i.test(t)) add('warn', 'y.turns', 'Y', 'Point to the turns where the difference showed (T1, T3…).');
+      if (U.sentences(t).length < 2) add('tip', 'y.short', 'Y', 'Say why, not only which: the issues and the turns where the difference showed.');
+      if (/\b(?:longer|more detailed|more thorough|ran (?:it )?first|ran (?:it )?last)\b/i.test(t)) add('tip', 'y.length', 'Y', 'A longer response isn’t a better one, and run order never decides.');
+    }
+    return out;
+  };
+
   /* A starting outline for the justification. */
   R.outline = function (P, r) {
     if (!r || r.missing.length || r.undecided || r.order.length < 2) return '';
