@@ -1,7 +1,8 @@
 // Browser flows through the real page: npm run test:ui (needs Playwright and Chromium).
 const { chromium } = require('playwright');
 const path = require('path');
-const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
+/* Beehive is hidden for now; these checks run with every project on show. */
+const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html') + '?projects=all';
 const OUT = require('os').tmpdir() + '/';
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) fails++; };

@@ -1,7 +1,9 @@
-// Layout at phone, tablet and laptop widths: every tool, both projects, both themes.
+// Layout at phone, tablet and laptop widths: every tool, both projects, both themes, and the default view (Beekeeper only).
 const { chromium } = require('playwright');
 const path = require('path');
-const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
+/* Beehive is hidden for now; these checks run with every project on show. */
+const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html') + '?projects=all';
+const URLD = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
 const OUT = require('os').tmpdir() + '/';
 (async () => {
   const b = await chromium.launch();
@@ -30,6 +32,20 @@ const OUT = require('os').tmpdir() + '/';
           if (vp.width === 390 && theme === 'dark' && proj === 'beehive' && ['check', 'issues', 'ranking', 'overview'].includes(t)) await p.screenshot({ path: OUT + `m-${t}.png` });
         }
       }
+    }
+    /* The default view: Beehive hidden, a project label instead of the switch. */
+    await p.goto(URLD); await p.waitForTimeout(300);
+    for (const t of ['overview', 'steps', 'check', 'ranking']) {
+      await p.evaluate((t) => { location.hash = '#/' + t; }, t); await p.waitForTimeout(160);
+      const o = await p.evaluate(() => {
+        const de = document.documentElement, vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+        const mid = Array.from(document.querySelectorAll('.top-mid > *')).filter(vis), end = Array.from(document.querySelectorAll('.top-end > *')).filter(vis);
+        const gap = mid.length && end.length ? Math.min(...end.map((e) => e.getBoundingClientRect().left)) - Math.max(...mid.map((e) => e.getBoundingClientRect().right)) : 99;
+        return { over: de.scrollWidth - de.clientWidth, gap, projects: document.querySelectorAll('[data-project]').length, label: (document.querySelector('.top .proj-one') || {}).textContent };
+      });
+      if (o.over > 1) issues.push(`${vp.width} default ${t}: overflow ${o.over}`);
+      if (o.gap < 0) issues.push(`${vp.width} default ${t}: the top bar overlaps by ${-o.gap}px`);
+      if (o.projects || o.label !== 'Beekeeper') issues.push(`${vp.width} default ${t}: expected the Beekeeper label and no project switch ${JSON.stringify(o)}`);
     }
     await ctx.close();
   }

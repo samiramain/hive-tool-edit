@@ -1,7 +1,9 @@
 // The first-timer tour: npm run test:ui (needs Playwright and Chromium).
 const { chromium } = require('playwright');
 const path = require('path');
-const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
+/* Beehive is hidden for now; these checks run with every project on show. */
+const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html') + '?projects=all';
+const URLD = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
 
@@ -22,7 +24,7 @@ const geometry = (p) => p.evaluate(() => {
   };
 });
 const TARGETS = { 'Pick your project': '.top .seg[aria-label="Project"]', 'New here? Go step by step': '.rail [data-tool="steps"]', 'All the tools, in one place': '.rail', 'Build the issues': '#is-issues .slot', 'Mistakes are underlined': '.led[data-col="4"]', 'Fix the format in one click': '#ck-sum', 'Find any tag': '.tf-search' };
-const targetFor = (title) => TARGETS[title] || (/rating/.test(title) ? '.ebar' : /^Rank|side by side/.test(title) ? '#rk-res' : null);
+const targetFor = (title, vw) => title === 'Pick your task type' ? (vw <= 760 ? '#top-more' : '.top .seg[aria-label="Task type"]') : TARGETS[title] || (/rating/.test(title) ? '.ebar' : /^Rank|side by side/.test(title) ? '#rk-res' : null);
 const rectOf = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, sel);
 
 /* What a person would notice: the card off screen or covering the spotlight, the spotlight
@@ -54,7 +56,7 @@ async function walk(p, label, expectSteps, opts = {}) {
   ok(!!m && +m[1] === expectSteps, `${label}: tour opens at step 1 of ${expectSteps}`, g.n);
   for (let k = 1; k <= expectSteps; k++) {
     g = await geometry(p);
-    const sel = targetFor(g.title);
+    const sel = targetFor(g.title, g.vw);
     const t = sel ? await rectOf(p, sel) : null;
     const bad = judge(g, t, opts);
     ok(!bad.length, `${label} step ${k} "${g.title}": spotlight on ${sel}, card on screen${g.sheet ? ' (bottom sheet)' : ''}`, bad.length ? { bad, card: g.card, spot: g.spot, t } : undefined);
@@ -190,6 +192,33 @@ async function walk(p, label, expectSteps, opts = {}) {
     await walk(s, sc.name, 9);
     await c.close();
   }
+
+  /* ---------- Beehive is hidden by default ---------- */
+  for (const [name, vp, mobile] of [['Default (Beekeeper only)', { width: 1360, height: 900 }, false], ['Default on a phone', { width: 390, height: 844 }, true]]) {
+    const dc = await b.newContext({ viewport: vp, hasTouch: mobile, isMobile: mobile });
+    const d = await dc.newPage(); watch(d);
+    await d.goto(URLD); await d.waitForTimeout(800);
+    ok(await d.locator('[data-project]').count() === 0 && (await d.textContent('.top .proj-one')) === 'Beekeeper', `${name}: only Beekeeper is on show, as a label with no project switch`);
+    ok(!/Beehive/.test(await d.evaluate(() => document.body.innerText)), `${name}: nothing on the page says Beehive`);
+    await d.click('.tour [data-t="go"]'); await d.waitForTimeout(500);
+    ok((await geometry(d)).title === 'Pick your task type', `${name}: the tour starts with the task type`, (await geometry(d)).title);
+    await walk(d, name, 9);
+    await d.click('.tour [data-t="finish"]'); await d.waitForTimeout(400);
+    if (mobile) {
+      await d.click('#top-more'); await d.waitForTimeout(150);
+      const items = await d.locator('.menu-pop button').allTextContents();
+      ok(!items.some((x) => /Beehive/.test(x)) && items.some((x) => /Beekeeper Hub/.test(x)), `${name}: the ⋯ menu has the Beekeeper Hub and no Beehive`, items);
+      await d.keyboard.press('Escape');
+    }
+    await d.evaluate(() => { location.hash = '#/steps'; }); await d.waitForTimeout(400);
+    ok(await d.locator('.wz-pick[aria-label="Project"]').count() === 0 && await d.locator('.wz-pick[aria-label="Task type"]').count() === 1, `${name}: Step by step asks for the task type only`);
+    await dc.close();
+  }
+  const oc = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const o = await oc.newPage(); watch(o);
+  await o.goto(URLD + '?project=beehive'); await o.waitForTimeout(700);
+  ok(await o.locator('.top [data-project]').count() === 2 && (await o.getAttribute('.top [data-project="beehive"]', 'aria-pressed')) === 'true', 'a link with ?project=beehive still opens Beehive');
+  await oc.close();
 
   /* ---------- a link ending in #/tour ---------- */
   const lc = await b.newContext({ viewport: { width: 1280, height: 800 } });

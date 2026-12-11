@@ -1,6 +1,6 @@
 # Hive Tool
 
-**Build every column. Lint every row.** Hive Tool is the contributor (CB) toolkit for **Beehive** and **Beekeeper**. The builders write each column of the rating template in the exact format. The linter reads what you wrote and catches what QC would send back, with the mistake underlined where it is and a one-click fix for format slips.
+**Check your task before QC does.** Hive Tool is the contributor (CB) toolkit for **Beekeeper** (and Beehive, which is hidden for now). Step by step walks you through the whole task and says at every step whether it passes, why, and what to fix. The builders write each column of the rating template in the exact format. The linter reads what you wrote and catches what QC would send back, with the mistake underlined where it is and a one-click fix for format slips.
 
 > Hive Tool contains the projects' taxonomy, rules and rated examples, which come from guidelines that are not public. Share it only with people who are allowed to see the guidelines.
 
@@ -10,7 +10,9 @@
 
 **As a file:** `dist/hive-tool.html` is the whole tool in one file. Double-click it to open it in Chrome, Edge, Firefox or Safari. It works offline and sends nothing anywhere: no server, no fonts, no network requests. What you type is saved in your browser only (the `hivetool:v1` key in local storage), so you can switch tools in the middle of a task. **New task** at the top clears the current project's drafts, and you can undo it.
 
-Pick the project at the top: **Beehive** or **Beekeeper**. Each one keeps its own drafts. Each has a task-type switch: **Comparison** or **Single model** for Beehive, **CA & AU** (three models and a ranking) or **UK** (Agent Gemini vs Muse and a side-by-side preference) for Beekeeper.
+Pick the task type at the top: **CA & AU** (three models and a ranking) or **UK** (Agent Gemini vs Muse and a side-by-side preference).
+
+**Beehive is hidden for now.** The page shows Beekeeper only, with a label at the top instead of the project switch, and no Beehive links. Add `?projects=all` to the address to show both projects again (a link with `?project=beehive` opens Beehive too); each project keeps its own drafts, and Beehive drafts saved before are kept. To bring Beehive back for everyone, set `HT.hiddenProjects` to `[]` in `src/ui/app.js`.
 
 **New here? Start with Step by step.** It walks you through the whole task one step at a time and tells you at every step whether it passes, why, and what to fix. **Already wrote it? Use Paste to check.**
 
@@ -99,6 +101,17 @@ npm test
 npm run test:ui
 ```
 
+## The Claude version
+
+`npm run build` also writes `dist/claude/`: the page for a Claude artifact, `index.html` plus its own copy of the walkthrough video in `assets/`, because artifacts can't play videos from other sites. Publish the whole folder. The build uses the smaller copy in `dist/media-claude/hive-tool-walkthrough.mp4` when it is there (4.7 MB instead of 29 MB, the same picture), else the one in `assets/`. To make the smaller copy:
+
+```
+mkdir -p dist/media-claude
+ffmpeg -i assets/hive-tool-walkthrough.mp4 -vf fps=15 -c:v libx264 -preset medium -crf 28 -pix_fmt yuv420p -c:a aac -b:a 64k -ac 1 -movflags +faststart dist/media-claude/hive-tool-walkthrough.mp4
+```
+
+`dist/claude/` and `dist/media-claude/` are not kept in the repository.
+
 ## Publishing
 
 GitHub Actions (`.github/workflows/publish.yml`) runs on every push to `main`:
@@ -119,9 +132,11 @@ src/core/base.js     text helpers and the project registry
 src/core/lint.js     the linter: reads Columns 2 to 10, returns problems with places and fixes
 src/core/ranking.js  ordering, tie-breakers, guardrail, justification checks
 src/core/compose.js  builders' fields ↔ column text
-src/ui/              the page: kit (editor, problems, tag picker), app shell, the tour, one file per tool
+src/ui/              the page: kit (editor, problems, tag picker), the Overview's animated pictures (art.js),
+                     app shell, the tour, one file per tool
+assets/              the walkthrough video and its poster
 src/styles.css       dark and light honey themes, phone layout
-scripts/build.mjs    packs everything into dist/hive-tool.html
+scripts/build.mjs    packs everything into dist/hive-tool.html, and the Claude version into dist/claude/
 tests/               engine tests (Node) and browser tests (Playwright)
 .github/workflows/   test, build and publish on every push
 ```
@@ -130,4 +145,4 @@ The engine (`src/core`) never touches the page, so the same code runs in the bro
 
 ## Credits
 
-Hive Tool is made by **Taha H**, for the Beehive and Beekeeper contributors.
+Hive Tool is made by **Taha H**, for the Beekeeper and Beehive contributors.

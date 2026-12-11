@@ -27,12 +27,21 @@
   function buildSteps() {
     const P = app.P, n = P.noun, small = phone();
     const sxs = !!app.isSxs && app.isSxs(), ranked = app.hasRanking();
+    const many = HT.projectOrder.length > 1;
     const s = [
-      {
+      many ? {
         id: 'project', route: 'overview', target: '.top .seg[aria-label="Project"]',
         title: 'Pick your project',
         body: 'Beehive and Beekeeper have different rules, such as the Column 7 format and the ranking fields. Every tool follows the project you pick, and each project keeps its own drafts.' +
-          (P.taskTypes ? (small ? ' Beehive also has Comparison and Single model tasks, in the ⋯ menu.' : ' Beehive also has Comparison and Single model tasks, next to it.') : '')
+          (P.taskTypes ? (small ? ` ${P.name} task types are in the ⋯ menu.` : ` ${P.name} task types are next to it.`) : '')
+      } : P.taskTypes ? {
+        id: 'project', route: 'overview', target: small ? '#top-more' : '.top .seg[aria-label="Task type"]',
+        title: 'Pick your task type',
+        body: P.taskTypes.map((t) => t.note).join('. ') + '. Every tool follows the type you pick' + (small ? ': it is in the ⋯ menu.' : '.')
+      } : {
+        id: 'project', route: 'overview', target: '.top .proj-one',
+        title: `Made for ${P.name}`,
+        body: `Every tool follows the ${P.name} rules, and your drafts are saved in this browser as you go.`
       },
       {
         id: 'steps', route: 'overview', target: '.rail [data-tool="steps"]',

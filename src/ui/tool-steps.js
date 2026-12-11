@@ -115,8 +115,8 @@
       function typeStep() {
         const ss = steps();
         body.innerHTML = `<section class="wz-step">
-          <div class="wz-h"><span class="wz-k">1</span><div><h2>Your task</h2><p class="hint">Pick the project and the task type. Everything after follows the rules for it.</p></div></div>
-          <div class="wz-pick" role="group" aria-label="Project">${HT.projectOrder.map((id) => { const X = HT.projects[id]; return `<button type="button" data-proj="${id}" aria-pressed="${id === app.state.project}"><b>${UI.esc(X.name)}</b><small>${UI.esc(X.tagline)}</small></button>`; }).join('')}</div>
+          <div class="wz-h"><span class="wz-k">1</span><div><h2>Your task</h2><p class="hint">${HT.projectOrder.length > 1 ? 'Pick the project and the task type.' : P.taskTypes ? `Pick your ${UI.esc(P.name)} task type.` : `A ${UI.esc(P.name)} task.`} Everything after follows the rules for it.</p></div></div>
+          ${HT.projectOrder.length > 1 ? `<div class="wz-pick" role="group" aria-label="Project">${HT.projectOrder.map((id) => { const X = HT.projects[id]; return `<button type="button" data-proj="${id}" aria-pressed="${id === app.state.project}"><b>${UI.esc(X.name)}</b><small>${UI.esc(X.tagline)}</small></button>`; }).join('')}</div>` : ''}
           ${P.taskTypes ? `<h3 class="wz-sub">Task type</h3><div class="wz-pick" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-ttype="${t.id}" aria-pressed="${t.id === ps.type}"><b>${UI.esc(t.name)}</b><small>${UI.esc(t.note)}</small></button>`).join('')}</div>` : ''}
           <h3 class="wz-sub">What you’ll do</h3>
           <ol class="wz-list">${ss.slice(1).map((st) => `<li>${UI.esc(st.title)}</li>`).join('')}</ol>

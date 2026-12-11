@@ -7,9 +7,17 @@
   const TOOLS = HT.tools = [];
   HT.tool = (def) => { TOOLS.push(def); };
   HT.links = {
-    beehive: { name: 'Beehive Hub', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Onboarding, guidelines, common errors, examples, webinars, and help for Beehive.' },
-    beekeeper: { name: 'Beekeeper Hub', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' }
+    beehive: { name: 'Beehive Hub', short: 'Guidelines & examples', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Onboarding, guidelines, common errors, examples, webinars, and help for Beehive.' },
+    beekeeper: { name: 'Beekeeper Hub', short: 'Guidelines & taxonomy', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' }
   };
+  /* The projects on show. Beehive is hidden for now: add ?projects=all to the address to show
+     every project (a link with ?project=beehive opens it too). Hidden projects keep their drafts. */
+  const qs = new URLSearchParams(root.location.search), qProj = qs.get('project');
+  HT.allProjects = HT.projectOrder.slice();
+  HT.hiddenProjects = qs.get('projects') === 'all' ? [] : ['beehive'].filter((id) => id !== qProj);
+  const onShow = HT.projectOrder.filter((id) => HT.hiddenProjects.indexOf(id) < 0);
+  if (onShow.length) HT.projectOrder.splice(0, HT.projectOrder.length, ...onShow);
+  HT.hubs = () => HT.projectOrder.filter((id) => HT.links[id]).map((id) => HT.links[id]);
   const app = HT.app = {};
 
   /* ---------- state ---------- */
@@ -22,9 +30,8 @@
   const S = read();
   S.v = 1;
   S.theme = ['dark', 'light', 'auto'].indexOf(S.theme) >= 0 ? S.theme : 'dark';
-  const qProj = (new URLSearchParams(root.location.search)).get('project');
-  if (qProj && HT.projects[qProj]) S.project = qProj;
-  S.project = HT.projects[S.project] ? S.project : HT.projectOrder[0];
+  if (qProj && HT.projectOrder.indexOf(qProj) >= 0) S.project = qProj;
+  S.project = HT.projectOrder.indexOf(S.project) >= 0 ? S.project : HT.projectOrder[0];
   S.p = S.p || {};
   HT.projectOrder.forEach((id) => {
     const P = HT.projects[id], cur = S.p[id] || {};
@@ -180,21 +187,19 @@
     top.innerHTML = `<div class="top-in">
       <a class="brand" href="#/overview" aria-label="Hive Tool, overview">${UI.logo('brand-mark')}<span class="brand-name">Hive Tool<small>CB toolkit</small></span></a>
       <div class="top-mid">
-        <div class="seg" role="group" aria-label="Project">${HT.projectOrder.map((id) => `<button type="button" data-project="${id}" aria-pressed="${id === S.project}">${UI.esc(HT.projects[id].name)}</button>`).join('')}</div>
+        ${HT.projectOrder.length > 1 ? `<div class="seg" role="group" aria-label="Project">${HT.projectOrder.map((id) => `<button type="button" data-project="${id}" aria-pressed="${id === S.project}">${UI.esc(HT.projects[id].name)}</button>`).join('')}</div>` : `<span class="proj-one" title="${UI.esc(P.tagline)}">${UI.esc(P.name)}</span>`}
         ${P.taskTypes ? `<div class="seg sm top-type" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${t.id === app.ps.type}" title="${UI.esc(t.note)}">${UI.esc(t.name)}</button>`).join('')}</div>` : `<span class="hint tagline hide-sm">${UI.esc(P.tagline)}</span>`}
       </div>
       <div class="top-end">
-        <a class="btn ghost hide-sm hide-md" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
-        <a class="btn ghost hide-sm hide-md" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
+        ${HT.hubs().map((h) => `<a class="btn ghost hide-sm hide-md" href="${h.url}" target="_blank" rel="noopener noreferrer" title="Open ${UI.esc(h.name)} in a new tab">${UI.esc(h.name)} ${UI.icon('ext', 14)}</a>`).join('')}
         <button class="btn hide-sm" type="button" data-new title="Clear every draft of this ${UI.esc(P.name)} task">${UI.icon('fresh', 16)} New task</button>
         <button class="ibtn hide-sm" type="button" data-tour aria-label="Take the tour" title="Take the tour">${UI.icon('help', 19)}</button>
         <button class="ibtn hide-sm" type="button" data-theme-btn aria-label="Theme: ${S.theme}. Change the theme" title="Theme: ${S.theme}">${UI.icon(themeIcon, 19)}</button>
         <span class="menu show-sm"><button class="ibtn" type="button" id="top-more" aria-label="More: task type, theme, new task, tour">${UI.icon('list', 19)}</button></span>
       </div>
     </div>`;
-    UI.menu(top.querySelector('#top-more'), () => (P.taskTypes ? P.taskTypes.map((t) => ({ label: `${t.name}${t.id === app.ps.type ? '  ✓' : ''}`, sub: t.note, run: () => { app.ps.type = t.id; app.save(); bust(); app.render(); } })).concat(['-']) : []).concat([
-      { label: 'Beehive Hub', sub: 'Open Beehive contributor hub in a new tab', icon: 'ext', run: () => { root.open(HT.links.beehive.url, '_blank', 'noopener,noreferrer'); } },
-      { label: 'Beekeeper Hub', sub: 'Open Beekeeper contributor hub in a new tab', icon: 'ext', run: () => { root.open(HT.links.beekeeper.url, '_blank', 'noopener,noreferrer'); } },
+    UI.menu(top.querySelector('#top-more'), () => (P.taskTypes ? P.taskTypes.map((t) => ({ label: `${t.name}${t.id === app.ps.type ? '  ✓' : ''}`, sub: t.note, run: () => { app.ps.type = t.id; app.save(); bust(); app.render(); } })).concat(['-']) : []).concat(
+      HT.hubs().map((h) => ({ label: h.name, sub: 'Open it in a new tab: ' + h.short.toLowerCase(), icon: 'ext', run: () => { root.open(h.url, '_blank', 'noopener,noreferrer'); } })), [
       '-',
       { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); } },
       { label: 'New task', sub: `Clear every draft of this ${P.name} task`, icon: 'fresh', run: () => app.undoable(`Started a new ${P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); }) },
@@ -210,9 +215,8 @@
       if (!ts.length) return '';
       return `<div class="rail-h">${label}</div>` + ts.map((t) => `<a class="nav-a" href="#/${t.id}"${t === cur ? ' aria-current="page"' : ''} data-tool="${t.id}">${UI.icon(t.icon, 20)}<span>${UI.esc(t.short || t.title)}${t.sub ? `<small>${UI.esc(typeof t.sub === 'function' ? t.sub(app) : t.sub)}</small>` : ''}</span>${t.cols ? '<i class="dot" aria-hidden="true"></i>' : ''}</a>`).join('');
     }).join('') +
-      `<div class="rail-h">Contributor Hubs</div>` +
-      `<a class="nav-a" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>Beehive Hub<small>Guidelines &amp; examples</small></span></a>` +
-      `<a class="nav-a" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>Beekeeper Hub<small>Guidelines &amp; taxonomy</small></span></a>` +
+      `<div class="rail-h">${HT.hubs().length > 1 ? 'Contributor Hubs' : 'Contributor Hub'}</div>` +
+      HT.hubs().map((h) => `<a class="nav-a" href="${h.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>${UI.esc(h.name)}<small>${UI.esc(h.short)}</small></span></a>`).join('') +
       `<p class="rail-foot">${UI.icon('lock', 14)} Private: everything you type stays in this browser. Nothing is sent anywhere.</p><p class="rail-foot credit">Made by Taha H</p>`;
     paintDots();
   }
