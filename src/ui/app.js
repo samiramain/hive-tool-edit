@@ -160,7 +160,8 @@
   /* ---------- shell ---------- */
   let shell, top, rail, main, cleanup = null;
   function build() {
-    doc.body.innerHTML = '';
+    /* Clear only this app's own nodes: a page host may have put its own there, and they must stay. */
+    UI.$$('body > .skip, body > .top, body > .shell, body > noscript').forEach((n) => n.remove());
     doc.body.appendChild(UI.h('<a class="skip" href="#main">Skip to the tool</a>'));
     top = UI.h('<header class="top"></header>');
     shell = UI.h('<div class="shell"><nav class="rail" aria-label="Tools"></nav><main class="main" id="main" tabindex="-1"></main></div>');
